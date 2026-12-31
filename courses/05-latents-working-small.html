@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 5 of 6. Image models do not work on pixels. They squeeze the picture into a small block of numbers, do the whole walk there and open it at the end. Squeeze six pictures yourself and see what never comes back.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Latents: working small - learn diffusion models with phoebe">
+<meta property="og:description" content="Session 5 of 6. A ring survives being squeezed four times smaller. Fine bars do not, and no prompt can bring them back.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-diffusion-models-with-phoebe/courses/05-latents-working-small.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-diffusion-models-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Latents: working small - learn diffusion models with phoebe">
+<meta name="twitter:description" content="Session 5 of 6. A ring survives being squeezed four times smaller. Fine bars do not, and no prompt can bring them back.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-diffusion-models-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 5 · Latents: working small - learn diffusion models with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-diffusion-models-with-phoebe</a> / Session 5 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Diffusion Models with Phoebe · Session 5 of 6</div>
+    <h1>Latents: <span class="accent">working small</span></h1>
+    <p class="sub">A photo has a hundred thousand times more numbers than one of our dots. Real image models do not carry them all. They squeeze the picture into a small block, do the whole walk from noise there, and open it once at the end. It is a clever saving, and it has a cost you can see.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Applied</span>
+      <span class="chip audience">Leaders, analysts, builders</span>
+      <span class="chip audience">No code needed</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-17 · Why small, how, what is lost</span>
+      <span class="a3" style="flex:5">17-40 · Build-along: squeeze six pictures</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">So far, one sample was one dot, and the network handled two numbers at a time. That is how a real model could run in your browser. Tonight we leave the dots for small pictures and ask how the same method can handle a photo without a warehouse of computers.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A picture of the three parts inside a modern image model: squeeze, walk, open. A list of details that tend to get lost and why a longer prompt will not save them. And line 5 of your dial sheet.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers why pixels are wasteful</span>
+      <h2>Most of a picture is fine detail</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Our dots had two numbers each. A colour photo of 256 by 256 pixels has 196,608, and every step runs the network over all of them. Most of those numbers describe grain, texture and tiny shifts of shade that you would not miss. Paying for them fifty times over is a waste.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three squares drawn to scale. A 256 by 256 colour photo is 196,608 numbers. A latent of 64 by 64 by 3 is 12,288, sixteen times fewer. A latent of 32 by 32 by 4 is 4,096, forty-eight times fewer.">
+        <defs>
+          <filter id="s5aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="101" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s5aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#A50ABD" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s5aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#221424" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s5aH { font: 800 12px Inter, sans-serif; fill: #221424; }
+          .s5aL { font: 600 12px Inter, sans-serif; fill: #221424; }
+          .s5aB { font: 800 11px Inter, sans-serif; fill: #635B08; }
+          .s5aV { font: 800 18px Inter, sans-serif; fill: #5D066B; }
+          .s5aN { font: 400 12px Inter, sans-serif; fill: #654F69; }
+        </style>
+        <g filter="url(#s5aSk)" fill="none" stroke="#221424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="50" y="50" width="280.0" height="210.0" fill="#FBF0FC" stroke="#A50ABD"/>
+        <path d="M67.5 50V260M85 50V260M102.5 50V260M120 50V260M137.5 50V260M155 50V260M172.5 50V260M190 50V260M207.5 50V260M225 50V260M242.5 50V260M260 50V260M277.5 50V260M295 50V260M312.5 50V260M50 67.5H330M50 85H330M50 102.5H330M50 120H330M50 137.5H330M50 155H330M50 172.5H330M50 190H330M50 207.5H330M50 225H330M50 242.5H330" stroke="#E7B3EF" stroke-width="1"/>
+        <rect x="430" y="155" width="70.0" height="52.5" fill="#ECE48D" stroke="#635B08"/>
+        <rect x="674" y="172.5" width="35.0" height="35.0" fill="#A50ABD"/>
+        <path d="M340 180H418" marker-end="url(#s5aAr)"/>
+        <path d="M516 180H662" marker-end="url(#s5aAr)"/>
+        </g>
+        <text class="s5aH" x="40" y="28">HOW MANY NUMBERS THE NETWORK MUST HANDLE AT EVERY STEP</text>
+        <text class="s5aV" x="50" y="292">196,608</text>
+        <text class="s5aL" x="50" y="312">photo, 256 x 256 x 3 colours</text>
+        <text class="s5aV" x="430" y="250">12,288</text>
+        <text class="s5aL" x="430" y="270">64 x 64 x 3</text>
+        <text class="s5aB" x="430" y="288">16 times fewer</text>
+        <text class="s5aV" x="674" y="250">4,096</text>
+        <text class="s5aL" x="674" y="270">32 x 32 x 4</text>
+        <text class="s5aB" x="674" y="288">48 times fewer</text>
+        <text class="s5aN" x="40" y="340">The network runs on all of these numbers at every step, twice when guidance is on.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the three areas are drawn to scale: one small square cell is 1,024 numbers</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Squeeze first, then do the walk<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Rombach and colleagues (2022) split the work in two. First, train a network to squeeze pictures into a small block of numbers and open them again. That block is called a <strong>latent</strong>. Second, train the diffusion network on latents only. It never touches a pixel.</p>
+        <p>The paper calls the result a latent diffusion model. Stable Diffusion grew out of this line of work.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>How hard to squeeze<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The paper tried shrinking each side by 1, 2, 4, 8, 16 and 32. Hardly any squeezing makes training slow. Too much loses information for good, and quality stalls. Between 4 and 16 worked best. After the same amount of training, the version that shrinks by 8 was 38 points better on their quality score (FID, lower is better) than the one working on pixels.</p>
+        <p>So the squeeze is not free and not neutral. Someone picked it, and it limits what the model can ever draw well.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers the latent model</span>
+      <h2>The whole walk in the small version</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Everything from sessions 1 to 4 stays the same: noise, guess, small step, push. Only the thing being noised has changed. It is a block of numbers that no person could read, and a decoder turns it into a picture once, at the end.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 378" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Making a picture in latent space. Random noise in a small block of numbers is walked back over many steps by the network, which looks up the words at each step. Only once, at the end, a decoder opens the block into a full picture. The encoder is used in training, or when you start from your own picture.">
+        <defs>
+          <filter id="s5bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="103" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s5bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#A50ABD" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s5bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#221424" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s5bH { font: 800 12px Inter, sans-serif; fill: #221424; }
+          .s5bL { font: 600 12px Inter, sans-serif; fill: #221424; }
+          .s5bS { font: 400 11px Inter, sans-serif; fill: #654F69; }
+          .s5bB { font: 800 11px Inter, sans-serif; fill: #635B08; }
+          .s5bA { font: 700 11px Inter, sans-serif; fill: #A50ABD; }
+          .s5bN { font: 400 12px Inter, sans-serif; fill: #654F69; }
+        </style>
+        <g filter="url(#s5bSk)" fill="none" stroke="#221424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="40" y="52" width="566" height="196" rx="12" fill="#FCFBEB" stroke="#635B08" stroke-dasharray="8 6"/>
+        <rect x="64" y="110" width="17" height="17" fill="#A50ABD" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="81" y="110" width="17" height="17" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="98" y="110" width="17" height="17" fill="#E7B3EF" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="115" y="110" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="64" y="127" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="81" y="127" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="98" y="127" width="17" height="17" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="115" y="127" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="64" y="144" width="17" height="17" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="81" y="144" width="17" height="17" fill="#A50ABD" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="98" y="144" width="17" height="17" fill="#E7B3EF" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="115" y="144" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="64" y="161" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="81" y="161" width="17" height="17" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="98" y="161" width="17" height="17" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="115" y="161" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <path d="M138 144H196" marker-end="url(#s5bAr)"/>
+        <rect x="202" y="110" width="17" height="17" fill="#A50ABD" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="219" y="110" width="17" height="17" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="236" y="110" width="17" height="17" fill="#E7B3EF" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="253" y="110" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="202" y="127" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="219" y="127" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="236" y="127" width="17" height="17" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="253" y="127" width="17" height="17" fill="#E7B3EF" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="202" y="144" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="219" y="144" width="17" height="17" fill="#A50ABD" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="236" y="144" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="253" y="144" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="202" y="161" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="219" y="161" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="236" y="161" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="253" y="161" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <path d="M276 144H334" marker-end="url(#s5bAr)"/>
+        <rect x="340" y="110" width="17" height="17" fill="#E7B3EF" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="357" y="110" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="374" y="110" width="17" height="17" fill="#A50ABD" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="391" y="110" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="340" y="127" width="17" height="17" fill="#E7B3EF" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="357" y="127" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="374" y="127" width="17" height="17" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="391" y="127" width="17" height="17" fill="#E7B3EF" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="340" y="144" width="17" height="17" fill="#E7B3EF" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="357" y="144" width="17" height="17" fill="#A50ABD" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="374" y="144" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="391" y="144" width="17" height="17" fill="#E7B3EF" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="340" y="161" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="357" y="161" width="17" height="17" fill="#E7B3EF" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="374" y="161" width="17" height="17" fill="#E7B3EF" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="391" y="161" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <path d="M414 144H472" marker-end="url(#s5bAr)"/>
+        <rect x="478" y="110" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="495" y="110" width="17" height="17" fill="#A50ABD" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="512" y="110" width="17" height="17" fill="#A50ABD" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="529" y="110" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="478" y="127" width="17" height="17" fill="#A50ABD" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="495" y="127" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="512" y="127" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="529" y="127" width="17" height="17" fill="#A50ABD" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="478" y="144" width="17" height="17" fill="#A50ABD" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="495" y="144" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="512" y="144" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="529" y="144" width="17" height="17" fill="#A50ABD" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="478" y="161" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="495" y="161" width="17" height="17" fill="#A50ABD" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="512" y="161" width="17" height="17" fill="#A50ABD" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="529" y="161" width="17" height="17" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1"/>
+        <rect x="646" y="112" width="70" height="66" rx="8" transform="rotate(0.4 681 145)" fill="#FBF0FC" stroke="#A50ABD"/>
+        <path d="M556 144H640" marker-end="url(#s5bAr)"/>
+        <path d="M720 144H744" marker-end="url(#s5bAr)"/>
+        <rect x="749" y="93" width="102" height="102" rx="4" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <g fill="#A50ABD" stroke="none"><rect x="782" y="114" width="6" height="6" opacity="0.33"/><rect x="788" y="114" width="6" height="6" opacity="0.79"/><rect x="794" y="114" width="6" height="6" opacity="1.00"/><rect x="800" y="114" width="6" height="6" opacity="1.00"/><rect x="806" y="114" width="6" height="6" opacity="0.79"/><rect x="812" y="114" width="6" height="6" opacity="0.33"/><rect x="776" y="120" width="6" height="6" opacity="0.56"/><rect x="782" y="120" width="6" height="6" opacity="1.00"/><rect x="788" y="120" width="6" height="6" opacity="0.69"/><rect x="794" y="120" width="6" height="6" opacity="0.38"/><rect x="800" y="120" width="6" height="6" opacity="0.38"/><rect x="806" y="120" width="6" height="6" opacity="0.69"/><rect x="812" y="120" width="6" height="6" opacity="1.00"/><rect x="818" y="120" width="6" height="6" opacity="0.56"/><rect x="770" y="126" width="6" height="6" opacity="0.33"/><rect x="776" y="126" width="6" height="6" opacity="1.00"/><rect x="782" y="126" width="6" height="6" opacity="0.38"/><rect x="812" y="126" width="6" height="6" opacity="0.38"/><rect x="818" y="126" width="6" height="6" opacity="1.00"/><rect x="824" y="126" width="6" height="6" opacity="0.33"/><rect x="770" y="132" width="6" height="6" opacity="0.79"/><rect x="776" y="132" width="6" height="6" opacity="0.69"/><rect x="818" y="132" width="6" height="6" opacity="0.69"/><rect x="824" y="132" width="6" height="6" opacity="0.79"/><rect x="770" y="138" width="6" height="6" opacity="1.00"/><rect x="776" y="138" width="6" height="6" opacity="0.38"/><rect x="818" y="138" width="6" height="6" opacity="0.38"/><rect x="824" y="138" width="6" height="6" opacity="1.00"/><rect x="770" y="144" width="6" height="6" opacity="1.00"/><rect x="776" y="144" width="6" height="6" opacity="0.38"/><rect x="818" y="144" width="6" height="6" opacity="0.38"/><rect x="824" y="144" width="6" height="6" opacity="1.00"/><rect x="770" y="150" width="6" height="6" opacity="0.79"/><rect x="776" y="150" width="6" height="6" opacity="0.69"/><rect x="818" y="150" width="6" height="6" opacity="0.69"/><rect x="824" y="150" width="6" height="6" opacity="0.79"/><rect x="770" y="156" width="6" height="6" opacity="0.33"/><rect x="776" y="156" width="6" height="6" opacity="1.00"/><rect x="782" y="156" width="6" height="6" opacity="0.38"/><rect x="812" y="156" width="6" height="6" opacity="0.38"/><rect x="818" y="156" width="6" height="6" opacity="1.00"/><rect x="824" y="156" width="6" height="6" opacity="0.33"/><rect x="776" y="162" width="6" height="6" opacity="0.56"/><rect x="782" y="162" width="6" height="6" opacity="1.00"/><rect x="788" y="162" width="6" height="6" opacity="0.69"/><rect x="794" y="162" width="6" height="6" opacity="0.38"/><rect x="800" y="162" width="6" height="6" opacity="0.38"/><rect x="806" y="162" width="6" height="6" opacity="0.69"/><rect x="812" y="162" width="6" height="6" opacity="1.00"/><rect x="818" y="162" width="6" height="6" opacity="0.56"/><rect x="782" y="168" width="6" height="6" opacity="0.33"/><rect x="788" y="168" width="6" height="6" opacity="0.79"/><rect x="794" y="168" width="6" height="6" opacity="1.00"/><rect x="800" y="168" width="6" height="6" opacity="1.00"/><rect x="806" y="168" width="6" height="6" opacity="0.79"/><rect x="812" y="168" width="6" height="6" opacity="0.33"/></g>
+        <rect x="64" y="284" width="240" height="48" rx="8" transform="rotate(-0.3 184 308)" fill="#FFFFFF"/>
+        <path d="M168 280V212" stroke="#654F69" marker-end="url(#s5bAr)"/>
+        <path d="M250 280C290 262 305 250 306 212" stroke="#654F69" marker-end="url(#s5bAr)"/>
+        <path d="M306 300C400 290 440 260 444 212" stroke="#654F69" marker-end="url(#s5bAr)"/>
+        <rect x="520" y="284" width="320" height="48" rx="8" transform="rotate(0.3 680 308)" fill="#FFFFFF" stroke="#D6C5D8"/>
+        </g>
+        <text class="s5bH" x="40" y="28">MAKING A PICTURE IN A LATENT</text>
+        <text class="s5bB" x="56" y="76">SMALL BLOCK OF NUMBERS (THE LATENT)</text>
+        <text class="s5bS" x="98" y="198" text-anchor="middle">pure noise</text>
+        <text class="s5bA" x="167" y="132" text-anchor="middle">network</text>
+        <text class="s5bS" x="236" y="198" text-anchor="middle">step 15</text>
+        <text class="s5bA" x="305" y="132" text-anchor="middle">network</text>
+        <text class="s5bS" x="374" y="198" text-anchor="middle">step 35</text>
+        <text class="s5bA" x="443" y="132" text-anchor="middle">network</text>
+        <text class="s5bS" x="512" y="198" text-anchor="middle">step 50</text>
+        <text class="s5bA" x="681" y="140" text-anchor="middle">DECODER</text>
+        <text class="s5bS" x="681" y="158" text-anchor="middle">runs once</text>
+        <text class="s5bL" x="800" y="214" text-anchor="middle">the picture</text>
+        <text class="s5bA" x="80" y="304">YOUR WORDS</text>
+        <text class="s5bL" x="80" y="322">turned into rows of numbers</text>
+        <text class="s5bA" x="536" y="304">ENCODER</text>
+        <text class="s5bL" x="536" y="322">for training, or your own start picture</text>
+        <text class="s5bN" x="40" y="364">The words are looked up at every step. The decoder never sees them. The ring is a drawing, not the output of an image model.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the walk happens in the small block, and the big picture is made once, at the end</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Where the words come in<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Your sentence goes through a text encoder and becomes rows of numbers. At every step, each part of the latent looks up the words that matter to it. This look-up is called <strong>cross-attention</strong>. The largest text-to-image model in the paper has 1.45 billion adjustable numbers and learned from LAION-400M, a collection of images and captions from the web.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Which network does the guessing<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>For years it was a U-Net: a network that shrinks the picture, works on it and grows it back, with short cuts across. Peebles and Xie (2022) replaced it with a plain transformer, the same family as language models, working on small patches of the latent. They found that bigger versions gave better pictures and that the U-Net was not essential.</p>
+        <p>The method from tonight does not care which one is inside. That is a good sign that you have learned the method and not one product.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>"It runs on my laptop."</strong> Latents are a main reason why image models can run on ordinary computers. They are also why two tools with the same idea can differ in small things such as fingers, logos and faces far away: the opening-up step has its own limits, and no prompt can repair what it cannot express.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers what the squeeze loses</span>
+      <h2>What the squeeze drops never comes back</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">A squeeze is learned from examples. It spends its few numbers on what those examples had in common. Show it something else, and it does its best with the wrong tools.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two pictures of 16 by 16, squeezed to 16 and to 64 numbers and opened again. The ring has errors 0.111 and 0.021. The fine bars have errors 0.539 and 0.457 and never come back.">
+        <defs>
+          <filter id="s5cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="107" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s5cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#A50ABD" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s5cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#221424" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s5cH { font: 800 12px Inter, sans-serif; fill: #221424; }
+          .s5cA { font: 700 11px Inter, sans-serif; fill: #A50ABD; }
+          .s5cN { font: 400 12px Inter, sans-serif; fill: #654F69; }
+          .s5cM { font: 600 11.5px Inter, sans-serif; fill: #221424; }
+        </style>
+        <g filter="url(#s5cSk)" fill="none" stroke="#221424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="167" y="63" width="126" height="126" rx="4" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <g fill="#A50ABD" stroke="none"><rect x="207.5" y="88.5" width="7.5" height="7.5" opacity="0.33"/><rect x="215" y="88.5" width="7.5" height="7.5" opacity="0.79"/><rect x="222.5" y="88.5" width="7.5" height="7.5" opacity="1.00"/><rect x="230" y="88.5" width="7.5" height="7.5" opacity="1.00"/><rect x="237.5" y="88.5" width="7.5" height="7.5" opacity="0.79"/><rect x="245" y="88.5" width="7.5" height="7.5" opacity="0.33"/><rect x="200" y="96" width="7.5" height="7.5" opacity="0.56"/><rect x="207.5" y="96" width="7.5" height="7.5" opacity="1.00"/><rect x="215" y="96" width="7.5" height="7.5" opacity="0.69"/><rect x="222.5" y="96" width="7.5" height="7.5" opacity="0.38"/><rect x="230" y="96" width="7.5" height="7.5" opacity="0.38"/><rect x="237.5" y="96" width="7.5" height="7.5" opacity="0.69"/><rect x="245" y="96" width="7.5" height="7.5" opacity="1.00"/><rect x="252.5" y="96" width="7.5" height="7.5" opacity="0.56"/><rect x="192.5" y="103.5" width="7.5" height="7.5" opacity="0.33"/><rect x="200" y="103.5" width="7.5" height="7.5" opacity="1.00"/><rect x="207.5" y="103.5" width="7.5" height="7.5" opacity="0.38"/><rect x="245" y="103.5" width="7.5" height="7.5" opacity="0.38"/><rect x="252.5" y="103.5" width="7.5" height="7.5" opacity="1.00"/><rect x="260" y="103.5" width="7.5" height="7.5" opacity="0.33"/><rect x="192.5" y="111" width="7.5" height="7.5" opacity="0.79"/><rect x="200" y="111" width="7.5" height="7.5" opacity="0.69"/><rect x="252.5" y="111" width="7.5" height="7.5" opacity="0.69"/><rect x="260" y="111" width="7.5" height="7.5" opacity="0.79"/><rect x="192.5" y="118.5" width="7.5" height="7.5" opacity="1.00"/><rect x="200" y="118.5" width="7.5" height="7.5" opacity="0.38"/><rect x="252.5" y="118.5" width="7.5" height="7.5" opacity="0.38"/><rect x="260" y="118.5" width="7.5" height="7.5" opacity="1.00"/><rect x="192.5" y="126" width="7.5" height="7.5" opacity="1.00"/><rect x="200" y="126" width="7.5" height="7.5" opacity="0.38"/><rect x="252.5" y="126" width="7.5" height="7.5" opacity="0.38"/><rect x="260" y="126" width="7.5" height="7.5" opacity="1.00"/><rect x="192.5" y="133.5" width="7.5" height="7.5" opacity="0.79"/><rect x="200" y="133.5" width="7.5" height="7.5" opacity="0.69"/><rect x="252.5" y="133.5" width="7.5" height="7.5" opacity="0.69"/><rect x="260" y="133.5" width="7.5" height="7.5" opacity="0.79"/><rect x="192.5" y="141" width="7.5" height="7.5" opacity="0.33"/><rect x="200" y="141" width="7.5" height="7.5" opacity="1.00"/><rect x="207.5" y="141" width="7.5" height="7.5" opacity="0.38"/><rect x="245" y="141" width="7.5" height="7.5" opacity="0.38"/><rect x="252.5" y="141" width="7.5" height="7.5" opacity="1.00"/><rect x="260" y="141" width="7.5" height="7.5" opacity="0.33"/><rect x="200" y="148.5" width="7.5" height="7.5" opacity="0.56"/><rect x="207.5" y="148.5" width="7.5" height="7.5" opacity="1.00"/><rect x="215" y="148.5" width="7.5" height="7.5" opacity="0.69"/><rect x="222.5" y="148.5" width="7.5" height="7.5" opacity="0.38"/><rect x="230" y="148.5" width="7.5" height="7.5" opacity="0.38"/><rect x="237.5" y="148.5" width="7.5" height="7.5" opacity="0.69"/><rect x="245" y="148.5" width="7.5" height="7.5" opacity="1.00"/><rect x="252.5" y="148.5" width="7.5" height="7.5" opacity="0.56"/><rect x="207.5" y="156" width="7.5" height="7.5" opacity="0.33"/><rect x="215" y="156" width="7.5" height="7.5" opacity="0.79"/><rect x="222.5" y="156" width="7.5" height="7.5" opacity="1.00"/><rect x="230" y="156" width="7.5" height="7.5" opacity="1.00"/><rect x="237.5" y="156" width="7.5" height="7.5" opacity="0.79"/><rect x="245" y="156" width="7.5" height="7.5" opacity="0.33"/></g>
+        <rect x="397" y="63" width="126" height="126" rx="4" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <g fill="#A50ABD" stroke="none"><rect x="445" y="81" width="7.5" height="7.5" opacity="0.08"/><rect x="467.5" y="81" width="7.5" height="7.5" opacity="0.08"/><rect x="422.5" y="88.5" width="7.5" height="7.5" opacity="0.12"/><rect x="430" y="88.5" width="7.5" height="7.5" opacity="0.34"/><rect x="437.5" y="88.5" width="7.5" height="7.5" opacity="0.60"/><rect x="445" y="88.5" width="7.5" height="7.5" opacity="0.74"/><rect x="452.5" y="88.5" width="7.5" height="7.5" opacity="0.62"/><rect x="460" y="88.5" width="7.5" height="7.5" opacity="0.63"/><rect x="467.5" y="88.5" width="7.5" height="7.5" opacity="0.73"/><rect x="475" y="88.5" width="7.5" height="7.5" opacity="0.62"/><rect x="482.5" y="88.5" width="7.5" height="7.5" opacity="0.37"/><rect x="490" y="88.5" width="7.5" height="7.5" opacity="0.10"/><rect x="422.5" y="96" width="7.5" height="7.5" opacity="0.21"/><rect x="430" y="96" width="7.5" height="7.5" opacity="0.71"/><rect x="437.5" y="96" width="7.5" height="7.5" opacity="0.86"/><rect x="445" y="96" width="7.5" height="7.5" opacity="0.63"/><rect x="452.5" y="96" width="7.5" height="7.5" opacity="0.48"/><rect x="460" y="96" width="7.5" height="7.5" opacity="0.49"/><rect x="467.5" y="96" width="7.5" height="7.5" opacity="0.64"/><rect x="475" y="96" width="7.5" height="7.5" opacity="0.84"/><rect x="482.5" y="96" width="7.5" height="7.5" opacity="0.73"/><rect x="490" y="96" width="7.5" height="7.5" opacity="0.21"/><rect x="422.5" y="103.5" width="7.5" height="7.5" opacity="0.43"/><rect x="430" y="103.5" width="7.5" height="7.5" opacity="0.84"/><rect x="437.5" y="103.5" width="7.5" height="7.5" opacity="0.50"/><rect x="445" y="103.5" width="7.5" height="7.5" opacity="0.10"/><rect x="452.5" y="103.5" width="7.5" height="7.5" opacity="0.14"/><rect x="460" y="103.5" width="7.5" height="7.5" opacity="0.13"/><rect x="467.5" y="103.5" width="7.5" height="7.5" opacity="0.14"/><rect x="475" y="103.5" width="7.5" height="7.5" opacity="0.46"/><rect x="482.5" y="103.5" width="7.5" height="7.5" opacity="0.81"/><rect x="490" y="103.5" width="7.5" height="7.5" opacity="0.41"/><rect x="422.5" y="111" width="7.5" height="7.5" opacity="0.75"/><rect x="430" y="111" width="7.5" height="7.5" opacity="0.74"/><rect x="482.5" y="111" width="7.5" height="7.5" opacity="0.73"/><rect x="490" y="111" width="7.5" height="7.5" opacity="0.75"/><rect x="422.5" y="118.5" width="7.5" height="7.5" opacity="0.94"/><rect x="430" y="118.5" width="7.5" height="7.5" opacity="0.60"/><rect x="482.5" y="118.5" width="7.5" height="7.5" opacity="0.58"/><rect x="490" y="118.5" width="7.5" height="7.5" opacity="0.95"/><rect x="415" y="126" width="7.5" height="7.5" opacity="0.10"/><rect x="422.5" y="126" width="7.5" height="7.5" opacity="0.88"/><rect x="430" y="126" width="7.5" height="7.5" opacity="0.52"/><rect x="482.5" y="126" width="7.5" height="7.5" opacity="0.50"/><rect x="490" y="126" width="7.5" height="7.5" opacity="0.89"/><rect x="497.5" y="126" width="7.5" height="7.5" opacity="0.09"/><rect x="415" y="133.5" width="7.5" height="7.5" opacity="0.07"/><rect x="422.5" y="133.5" width="7.5" height="7.5" opacity="0.65"/><rect x="430" y="133.5" width="7.5" height="7.5" opacity="0.62"/><rect x="437.5" y="133.5" width="7.5" height="7.5" opacity="0.20"/><rect x="475" y="133.5" width="7.5" height="7.5" opacity="0.15"/><rect x="482.5" y="133.5" width="7.5" height="7.5" opacity="0.60"/><rect x="490" y="133.5" width="7.5" height="7.5" opacity="0.68"/><rect x="422.5" y="141" width="7.5" height="7.5" opacity="0.36"/><rect x="430" y="141" width="7.5" height="7.5" opacity="0.65"/><rect x="437.5" y="141" width="7.5" height="7.5" opacity="0.36"/><rect x="475" y="141" width="7.5" height="7.5" opacity="0.32"/><rect x="482.5" y="141" width="7.5" height="7.5" opacity="0.64"/><rect x="490" y="141" width="7.5" height="7.5" opacity="0.37"/><rect x="422.5" y="148.5" width="7.5" height="7.5" opacity="0.25"/><rect x="430" y="148.5" width="7.5" height="7.5" opacity="0.68"/><rect x="437.5" y="148.5" width="7.5" height="7.5" opacity="0.75"/><rect x="445" y="148.5" width="7.5" height="7.5" opacity="0.69"/><rect x="452.5" y="148.5" width="7.5" height="7.5" opacity="0.56"/><rect x="460" y="148.5" width="7.5" height="7.5" opacity="0.55"/><rect x="467.5" y="148.5" width="7.5" height="7.5" opacity="0.68"/><rect x="475" y="148.5" width="7.5" height="7.5" opacity="0.75"/><rect x="482.5" y="148.5" width="7.5" height="7.5" opacity="0.68"/><rect x="490" y="148.5" width="7.5" height="7.5" opacity="0.23"/><rect x="422.5" y="156" width="7.5" height="7.5" opacity="0.07"/><rect x="430" y="156" width="7.5" height="7.5" opacity="0.28"/><rect x="437.5" y="156" width="7.5" height="7.5" opacity="0.44"/><rect x="445" y="156" width="7.5" height="7.5" opacity="0.56"/><rect x="452.5" y="156" width="7.5" height="7.5" opacity="0.60"/><rect x="460" y="156" width="7.5" height="7.5" opacity="0.60"/><rect x="467.5" y="156" width="7.5" height="7.5" opacity="0.57"/><rect x="475" y="156" width="7.5" height="7.5" opacity="0.46"/><rect x="482.5" y="156" width="7.5" height="7.5" opacity="0.29"/><rect x="445" y="163.5" width="7.5" height="7.5" opacity="0.08"/><rect x="452.5" y="163.5" width="7.5" height="7.5" opacity="0.12"/><rect x="460" y="163.5" width="7.5" height="7.5" opacity="0.13"/><rect x="467.5" y="163.5" width="7.5" height="7.5" opacity="0.09"/></g>
+        <rect x="627" y="63" width="126" height="126" rx="4" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <g fill="#A50ABD" stroke="none"><rect x="667.5" y="88.5" width="7.5" height="7.5" opacity="0.35"/><rect x="675" y="88.5" width="7.5" height="7.5" opacity="0.81"/><rect x="682.5" y="88.5" width="7.5" height="7.5" opacity="0.99"/><rect x="690" y="88.5" width="7.5" height="7.5" opacity="0.99"/><rect x="697.5" y="88.5" width="7.5" height="7.5" opacity="0.83"/><rect x="705" y="88.5" width="7.5" height="7.5" opacity="0.35"/><rect x="660" y="96" width="7.5" height="7.5" opacity="0.55"/><rect x="667.5" y="96" width="7.5" height="7.5" opacity="1.00"/><rect x="675" y="96" width="7.5" height="7.5" opacity="0.68"/><rect x="682.5" y="96" width="7.5" height="7.5" opacity="0.39"/><rect x="690" y="96" width="7.5" height="7.5" opacity="0.40"/><rect x="697.5" y="96" width="7.5" height="7.5" opacity="0.67"/><rect x="705" y="96" width="7.5" height="7.5" opacity="1.00"/><rect x="712.5" y="96" width="7.5" height="7.5" opacity="0.54"/><rect x="652.5" y="103.5" width="7.5" height="7.5" opacity="0.38"/><rect x="660" y="103.5" width="7.5" height="7.5" opacity="0.97"/><rect x="667.5" y="103.5" width="7.5" height="7.5" opacity="0.36"/><rect x="705" y="103.5" width="7.5" height="7.5" opacity="0.37"/><rect x="712.5" y="103.5" width="7.5" height="7.5" opacity="0.98"/><rect x="720" y="103.5" width="7.5" height="7.5" opacity="0.39"/><rect x="652.5" y="111" width="7.5" height="7.5" opacity="0.74"/><rect x="660" y="111" width="7.5" height="7.5" opacity="0.70"/><rect x="712.5" y="111" width="7.5" height="7.5" opacity="0.71"/><rect x="720" y="111" width="7.5" height="7.5" opacity="0.75"/><rect x="652.5" y="118.5" width="7.5" height="7.5" opacity="1.00"/><rect x="660" y="118.5" width="7.5" height="7.5" opacity="0.39"/><rect x="712.5" y="118.5" width="7.5" height="7.5" opacity="0.39"/><rect x="720" y="118.5" width="7.5" height="7.5" opacity="0.99"/><rect x="652.5" y="126" width="7.5" height="7.5" opacity="0.98"/><rect x="660" y="126" width="7.5" height="7.5" opacity="0.36"/><rect x="712.5" y="126" width="7.5" height="7.5" opacity="0.36"/><rect x="720" y="126" width="7.5" height="7.5" opacity="0.97"/><rect x="652.5" y="133.5" width="7.5" height="7.5" opacity="0.75"/><rect x="660" y="133.5" width="7.5" height="7.5" opacity="0.68"/><rect x="712.5" y="133.5" width="7.5" height="7.5" opacity="0.67"/><rect x="720" y="133.5" width="7.5" height="7.5" opacity="0.76"/><rect x="652.5" y="141" width="7.5" height="7.5" opacity="0.36"/><rect x="660" y="141" width="7.5" height="7.5" opacity="1.00"/><rect x="667.5" y="141" width="7.5" height="7.5" opacity="0.39"/><rect x="705" y="141" width="7.5" height="7.5" opacity="0.40"/><rect x="712.5" y="141" width="7.5" height="7.5" opacity="1.00"/><rect x="720" y="141" width="7.5" height="7.5" opacity="0.37"/><rect x="660" y="148.5" width="7.5" height="7.5" opacity="0.53"/><rect x="667.5" y="148.5" width="7.5" height="7.5" opacity="0.98"/><rect x="675" y="148.5" width="7.5" height="7.5" opacity="0.70"/><rect x="682.5" y="148.5" width="7.5" height="7.5" opacity="0.41"/><rect x="690" y="148.5" width="7.5" height="7.5" opacity="0.40"/><rect x="697.5" y="148.5" width="7.5" height="7.5" opacity="0.69"/><rect x="705" y="148.5" width="7.5" height="7.5" opacity="0.99"/><rect x="712.5" y="148.5" width="7.5" height="7.5" opacity="0.55"/><rect x="667.5" y="156" width="7.5" height="7.5" opacity="0.39"/><rect x="675" y="156" width="7.5" height="7.5" opacity="0.80"/><rect x="682.5" y="156" width="7.5" height="7.5" opacity="0.96"/><rect x="690" y="156" width="7.5" height="7.5" opacity="0.96"/><rect x="697.5" y="156" width="7.5" height="7.5" opacity="0.79"/><rect x="705" y="156" width="7.5" height="7.5" opacity="0.35"/></g>
+        <path d="M302 126H388" marker-end="url(#s5cAr)"/>
+        <path d="M532 126H618" marker-end="url(#s5cAr)"/>
+        <rect x="167" y="213" width="126" height="126" rx="4" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <g fill="#A50ABD" stroke="none"><rect x="170" y="216" width="7.5" height="7.5" opacity="1.00"/><rect x="185" y="216" width="7.5" height="7.5" opacity="1.00"/><rect x="200" y="216" width="7.5" height="7.5" opacity="1.00"/><rect x="215" y="216" width="7.5" height="7.5" opacity="1.00"/><rect x="230" y="216" width="7.5" height="7.5" opacity="1.00"/><rect x="245" y="216" width="7.5" height="7.5" opacity="1.00"/><rect x="260" y="216" width="7.5" height="7.5" opacity="1.00"/><rect x="275" y="216" width="7.5" height="7.5" opacity="1.00"/><rect x="170" y="223.5" width="7.5" height="7.5" opacity="1.00"/><rect x="185" y="223.5" width="7.5" height="7.5" opacity="1.00"/><rect x="200" y="223.5" width="7.5" height="7.5" opacity="1.00"/><rect x="215" y="223.5" width="7.5" height="7.5" opacity="1.00"/><rect x="230" y="223.5" width="7.5" height="7.5" opacity="1.00"/><rect x="245" y="223.5" width="7.5" height="7.5" opacity="1.00"/><rect x="260" y="223.5" width="7.5" height="7.5" opacity="1.00"/><rect x="275" y="223.5" width="7.5" height="7.5" opacity="1.00"/><rect x="170" y="231" width="7.5" height="7.5" opacity="1.00"/><rect x="185" y="231" width="7.5" height="7.5" opacity="1.00"/><rect x="200" y="231" width="7.5" height="7.5" opacity="1.00"/><rect x="215" y="231" width="7.5" height="7.5" opacity="1.00"/><rect x="230" y="231" width="7.5" height="7.5" opacity="1.00"/><rect x="245" y="231" width="7.5" height="7.5" opacity="1.00"/><rect x="260" y="231" width="7.5" height="7.5" opacity="1.00"/><rect x="275" y="231" width="7.5" height="7.5" opacity="1.00"/><rect x="170" y="246" width="7.5" height="7.5" opacity="1.00"/><rect x="185" y="246" width="7.5" height="7.5" opacity="1.00"/><rect x="200" y="246" width="7.5" height="7.5" opacity="1.00"/><rect x="215" y="246" width="7.5" height="7.5" opacity="1.00"/><rect x="230" y="246" width="7.5" height="7.5" opacity="1.00"/><rect x="245" y="246" width="7.5" height="7.5" opacity="1.00"/><rect x="260" y="246" width="7.5" height="7.5" opacity="1.00"/><rect x="275" y="246" width="7.5" height="7.5" opacity="1.00"/><rect x="170" y="253.5" width="7.5" height="7.5" opacity="1.00"/><rect x="185" y="253.5" width="7.5" height="7.5" opacity="1.00"/><rect x="200" y="253.5" width="7.5" height="7.5" opacity="1.00"/><rect x="215" y="253.5" width="7.5" height="7.5" opacity="1.00"/><rect x="230" y="253.5" width="7.5" height="7.5" opacity="1.00"/><rect x="245" y="253.5" width="7.5" height="7.5" opacity="1.00"/><rect x="260" y="253.5" width="7.5" height="7.5" opacity="1.00"/><rect x="275" y="253.5" width="7.5" height="7.5" opacity="1.00"/><rect x="170" y="261" width="7.5" height="7.5" opacity="1.00"/><rect x="185" y="261" width="7.5" height="7.5" opacity="1.00"/><rect x="200" y="261" width="7.5" height="7.5" opacity="1.00"/><rect x="215" y="261" width="7.5" height="7.5" opacity="1.00"/><rect x="230" y="261" width="7.5" height="7.5" opacity="1.00"/><rect x="245" y="261" width="7.5" height="7.5" opacity="1.00"/><rect x="260" y="261" width="7.5" height="7.5" opacity="1.00"/><rect x="275" y="261" width="7.5" height="7.5" opacity="1.00"/><rect x="170" y="276" width="7.5" height="7.5" opacity="1.00"/><rect x="185" y="276" width="7.5" height="7.5" opacity="1.00"/><rect x="200" y="276" width="7.5" height="7.5" opacity="1.00"/><rect x="215" y="276" width="7.5" height="7.5" opacity="1.00"/><rect x="230" y="276" width="7.5" height="7.5" opacity="1.00"/><rect x="245" y="276" width="7.5" height="7.5" opacity="1.00"/><rect x="260" y="276" width="7.5" height="7.5" opacity="1.00"/><rect x="275" y="276" width="7.5" height="7.5" opacity="1.00"/><rect x="170" y="283.5" width="7.5" height="7.5" opacity="1.00"/><rect x="185" y="283.5" width="7.5" height="7.5" opacity="1.00"/><rect x="200" y="283.5" width="7.5" height="7.5" opacity="1.00"/><rect x="215" y="283.5" width="7.5" height="7.5" opacity="1.00"/><rect x="230" y="283.5" width="7.5" height="7.5" opacity="1.00"/><rect x="245" y="283.5" width="7.5" height="7.5" opacity="1.00"/><rect x="260" y="283.5" width="7.5" height="7.5" opacity="1.00"/><rect x="275" y="283.5" width="7.5" height="7.5" opacity="1.00"/><rect x="170" y="291" width="7.5" height="7.5" opacity="1.00"/><rect x="185" y="291" width="7.5" height="7.5" opacity="1.00"/><rect x="200" y="291" width="7.5" height="7.5" opacity="1.00"/><rect x="215" y="291" width="7.5" height="7.5" opacity="1.00"/><rect x="230" y="291" width="7.5" height="7.5" opacity="1.00"/><rect x="245" y="291" width="7.5" height="7.5" opacity="1.00"/><rect x="260" y="291" width="7.5" height="7.5" opacity="1.00"/><rect x="275" y="291" width="7.5" height="7.5" opacity="1.00"/><rect x="170" y="306" width="7.5" height="7.5" opacity="1.00"/><rect x="185" y="306" width="7.5" height="7.5" opacity="1.00"/><rect x="200" y="306" width="7.5" height="7.5" opacity="1.00"/><rect x="215" y="306" width="7.5" height="7.5" opacity="1.00"/><rect x="230" y="306" width="7.5" height="7.5" opacity="1.00"/><rect x="245" y="306" width="7.5" height="7.5" opacity="1.00"/><rect x="260" y="306" width="7.5" height="7.5" opacity="1.00"/><rect x="275" y="306" width="7.5" height="7.5" opacity="1.00"/><rect x="170" y="313.5" width="7.5" height="7.5" opacity="1.00"/><rect x="185" y="313.5" width="7.5" height="7.5" opacity="1.00"/><rect x="200" y="313.5" width="7.5" height="7.5" opacity="1.00"/><rect x="215" y="313.5" width="7.5" height="7.5" opacity="1.00"/><rect x="230" y="313.5" width="7.5" height="7.5" opacity="1.00"/><rect x="245" y="313.5" width="7.5" height="7.5" opacity="1.00"/><rect x="260" y="313.5" width="7.5" height="7.5" opacity="1.00"/><rect x="275" y="313.5" width="7.5" height="7.5" opacity="1.00"/><rect x="170" y="321" width="7.5" height="7.5" opacity="1.00"/><rect x="185" y="321" width="7.5" height="7.5" opacity="1.00"/><rect x="200" y="321" width="7.5" height="7.5" opacity="1.00"/><rect x="215" y="321" width="7.5" height="7.5" opacity="1.00"/><rect x="230" y="321" width="7.5" height="7.5" opacity="1.00"/><rect x="245" y="321" width="7.5" height="7.5" opacity="1.00"/><rect x="260" y="321" width="7.5" height="7.5" opacity="1.00"/><rect x="275" y="321" width="7.5" height="7.5" opacity="1.00"/></g>
+        <rect x="397" y="213" width="126" height="126" rx="4" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <g fill="#A50ABD" stroke="none"><rect x="452.5" y="223.5" width="7.5" height="7.5" opacity="0.08"/><rect x="460" y="223.5" width="7.5" height="7.5" opacity="0.10"/><rect x="467.5" y="223.5" width="7.5" height="7.5" opacity="0.07"/><rect x="422.5" y="231" width="7.5" height="7.5" opacity="0.08"/><rect x="430" y="231" width="7.5" height="7.5" opacity="0.18"/><rect x="437.5" y="231" width="7.5" height="7.5" opacity="0.28"/><rect x="445" y="231" width="7.5" height="7.5" opacity="0.34"/><rect x="452.5" y="231" width="7.5" height="7.5" opacity="0.39"/><rect x="460" y="231" width="7.5" height="7.5" opacity="0.42"/><rect x="467.5" y="231" width="7.5" height="7.5" opacity="0.37"/><rect x="475" y="231" width="7.5" height="7.5" opacity="0.30"/><rect x="482.5" y="231" width="7.5" height="7.5" opacity="0.21"/><rect x="490" y="231" width="7.5" height="7.5" opacity="0.10"/><rect x="415" y="238.5" width="7.5" height="7.5" opacity="0.07"/><rect x="422.5" y="238.5" width="7.5" height="7.5" opacity="0.10"/><rect x="430" y="238.5" width="7.5" height="7.5" opacity="0.14"/><rect x="437.5" y="238.5" width="7.5" height="7.5" opacity="0.10"/><rect x="467.5" y="238.5" width="7.5" height="7.5" opacity="0.07"/><rect x="475" y="238.5" width="7.5" height="7.5" opacity="0.10"/><rect x="482.5" y="238.5" width="7.5" height="7.5" opacity="0.13"/><rect x="490" y="238.5" width="7.5" height="7.5" opacity="0.14"/><rect x="497.5" y="238.5" width="7.5" height="7.5" opacity="0.08"/><rect x="407.5" y="246" width="7.5" height="7.5" opacity="0.06"/><rect x="415" y="246" width="7.5" height="7.5" opacity="0.30"/><rect x="422.5" y="246" width="7.5" height="7.5" opacity="0.43"/><rect x="430" y="246" width="7.5" height="7.5" opacity="0.34"/><rect x="437.5" y="246" width="7.5" height="7.5" opacity="0.25"/><rect x="445" y="246" width="7.5" height="7.5" opacity="0.26"/><rect x="452.5" y="246" width="7.5" height="7.5" opacity="0.33"/><rect x="460" y="246" width="7.5" height="7.5" opacity="0.28"/><rect x="467.5" y="246" width="7.5" height="7.5" opacity="0.29"/><rect x="475" y="246" width="7.5" height="7.5" opacity="0.35"/><rect x="482.5" y="246" width="7.5" height="7.5" opacity="0.34"/><rect x="490" y="246" width="7.5" height="7.5" opacity="0.44"/><rect x="497.5" y="246" width="7.5" height="7.5" opacity="0.27"/><rect x="407.5" y="253.5" width="7.5" height="7.5" opacity="0.18"/><rect x="415" y="253.5" width="7.5" height="7.5" opacity="0.45"/><rect x="422.5" y="253.5" width="7.5" height="7.5" opacity="0.53"/><rect x="430" y="253.5" width="7.5" height="7.5" opacity="0.50"/><rect x="437.5" y="253.5" width="7.5" height="7.5" opacity="0.54"/><rect x="445" y="253.5" width="7.5" height="7.5" opacity="0.49"/><rect x="452.5" y="253.5" width="7.5" height="7.5" opacity="0.43"/><rect x="460" y="253.5" width="7.5" height="7.5" opacity="0.39"/><rect x="467.5" y="253.5" width="7.5" height="7.5" opacity="0.52"/><rect x="475" y="253.5" width="7.5" height="7.5" opacity="0.68"/><rect x="482.5" y="253.5" width="7.5" height="7.5" opacity="0.36"/><rect x="490" y="253.5" width="7.5" height="7.5" opacity="0.54"/><rect x="497.5" y="253.5" width="7.5" height="7.5" opacity="0.52"/><rect x="505" y="253.5" width="7.5" height="7.5" opacity="0.08"/><rect x="400" y="261" width="7.5" height="7.5" opacity="0.10"/><rect x="407.5" y="261" width="7.5" height="7.5" opacity="0.26"/><rect x="415" y="261" width="7.5" height="7.5" opacity="0.39"/><rect x="422.5" y="261" width="7.5" height="7.5" opacity="0.28"/><rect x="430" y="261" width="7.5" height="7.5" opacity="0.34"/><rect x="437.5" y="261" width="7.5" height="7.5" opacity="0.44"/><rect x="445" y="261" width="7.5" height="7.5" opacity="0.18"/><rect x="452.5" y="261" width="7.5" height="7.5" opacity="0.08"/><rect x="460" y="261" width="7.5" height="7.5" opacity="0.10"/><rect x="467.5" y="261" width="7.5" height="7.5" opacity="0.24"/><rect x="475" y="261" width="7.5" height="7.5" opacity="0.50"/><rect x="482.5" y="261" width="7.5" height="7.5" opacity="0.11"/><rect x="490" y="261" width="7.5" height="7.5" opacity="0.27"/><rect x="497.5" y="261" width="7.5" height="7.5" opacity="0.61"/><rect x="505" y="261" width="7.5" height="7.5" opacity="0.19"/><rect x="400" y="268.5" width="7.5" height="7.5" opacity="0.13"/><rect x="407.5" y="268.5" width="7.5" height="7.5" opacity="0.22"/><rect x="415" y="268.5" width="7.5" height="7.5" opacity="0.27"/><rect x="422.5" y="268.5" width="7.5" height="7.5" opacity="0.13"/><rect x="430" y="268.5" width="7.5" height="7.5" opacity="0.25"/><rect x="437.5" y="268.5" width="7.5" height="7.5" opacity="0.46"/><rect x="445" y="268.5" width="7.5" height="7.5" opacity="0.08"/><rect x="460" y="268.5" width="7.5" height="7.5" opacity="0.08"/><rect x="467.5" y="268.5" width="7.5" height="7.5" opacity="0.14"/><rect x="475" y="268.5" width="7.5" height="7.5" opacity="0.38"/><rect x="482.5" y="268.5" width="7.5" height="7.5" opacity="0.08"/><rect x="490" y="268.5" width="7.5" height="7.5" opacity="0.07"/><rect x="497.5" y="268.5" width="7.5" height="7.5" opacity="0.50"/><rect x="505" y="268.5" width="7.5" height="7.5" opacity="0.24"/><rect x="407.5" y="276" width="7.5" height="7.5" opacity="0.09"/><rect x="415" y="276" width="7.5" height="7.5" opacity="0.20"/><rect x="422.5" y="276" width="7.5" height="7.5" opacity="0.19"/><rect x="430" y="276" width="7.5" height="7.5" opacity="0.28"/><rect x="437.5" y="276" width="7.5" height="7.5" opacity="0.41"/><rect x="445" y="276" width="7.5" height="7.5" opacity="0.11"/><rect x="460" y="276" width="7.5" height="7.5" opacity="0.09"/><rect x="467.5" y="276" width="7.5" height="7.5" opacity="0.11"/><rect x="475" y="276" width="7.5" height="7.5" opacity="0.33"/><rect x="482.5" y="276" width="7.5" height="7.5" opacity="0.11"/><rect x="490" y="276" width="7.5" height="7.5" opacity="0.10"/><rect x="497.5" y="276" width="7.5" height="7.5" opacity="0.36"/><rect x="505" y="276" width="7.5" height="7.5" opacity="0.16"/><rect x="415" y="283.5" width="7.5" height="7.5" opacity="0.21"/><rect x="422.5" y="283.5" width="7.5" height="7.5" opacity="0.32"/><rect x="430" y="283.5" width="7.5" height="7.5" opacity="0.31"/><rect x="437.5" y="283.5" width="7.5" height="7.5" opacity="0.31"/><rect x="445" y="283.5" width="7.5" height="7.5" opacity="0.18"/><rect x="452.5" y="283.5" width="7.5" height="7.5" opacity="0.10"/><rect x="460" y="283.5" width="7.5" height="7.5" opacity="0.07"/><rect x="467.5" y="283.5" width="7.5" height="7.5" opacity="0.12"/><rect x="475" y="283.5" width="7.5" height="7.5" opacity="0.32"/><rect x="482.5" y="283.5" width="7.5" height="7.5" opacity="0.08"/><rect x="490" y="283.5" width="7.5" height="7.5" opacity="0.25"/><rect x="497.5" y="283.5" width="7.5" height="7.5" opacity="0.37"/><rect x="505" y="283.5" width="7.5" height="7.5" opacity="0.07"/><rect x="415" y="291" width="7.5" height="7.5" opacity="0.22"/><rect x="422.5" y="291" width="7.5" height="7.5" opacity="0.45"/><rect x="430" y="291" width="7.5" height="7.5" opacity="0.52"/><rect x="437.5" y="291" width="7.5" height="7.5" opacity="0.58"/><rect x="445" y="291" width="7.5" height="7.5" opacity="0.52"/><rect x="452.5" y="291" width="7.5" height="7.5" opacity="0.50"/><rect x="460" y="291" width="7.5" height="7.5" opacity="0.44"/><rect x="467.5" y="291" width="7.5" height="7.5" opacity="0.50"/><rect x="475" y="291" width="7.5" height="7.5" opacity="0.61"/><rect x="482.5" y="291" width="7.5" height="7.5" opacity="0.32"/><rect x="490" y="291" width="7.5" height="7.5" opacity="0.44"/><rect x="497.5" y="291" width="7.5" height="7.5" opacity="0.38"/><rect x="415" y="298.5" width="7.5" height="7.5" opacity="0.08"/><rect x="422.5" y="298.5" width="7.5" height="7.5" opacity="0.16"/><rect x="490" y="298.5" width="7.5" height="7.5" opacity="0.20"/><rect x="497.5" y="298.5" width="7.5" height="7.5" opacity="0.18"/><rect x="415" y="306" width="7.5" height="7.5" opacity="0.15"/><rect x="422.5" y="306" width="7.5" height="7.5" opacity="0.31"/><rect x="430" y="306" width="7.5" height="7.5" opacity="0.46"/><rect x="437.5" y="306" width="7.5" height="7.5" opacity="0.58"/><rect x="445" y="306" width="7.5" height="7.5" opacity="0.56"/><rect x="452.5" y="306" width="7.5" height="7.5" opacity="0.53"/><rect x="460" y="306" width="7.5" height="7.5" opacity="0.52"/><rect x="467.5" y="306" width="7.5" height="7.5" opacity="0.54"/><rect x="475" y="306" width="7.5" height="7.5" opacity="0.56"/><rect x="482.5" y="306" width="7.5" height="7.5" opacity="0.47"/><rect x="490" y="306" width="7.5" height="7.5" opacity="0.35"/><rect x="497.5" y="306" width="7.5" height="7.5" opacity="0.17"/><rect x="422.5" y="313.5" width="7.5" height="7.5" opacity="0.13"/><rect x="430" y="313.5" width="7.5" height="7.5" opacity="0.23"/><rect x="437.5" y="313.5" width="7.5" height="7.5" opacity="0.34"/><rect x="445" y="313.5" width="7.5" height="7.5" opacity="0.40"/><rect x="452.5" y="313.5" width="7.5" height="7.5" opacity="0.44"/><rect x="460" y="313.5" width="7.5" height="7.5" opacity="0.44"/><rect x="467.5" y="313.5" width="7.5" height="7.5" opacity="0.41"/><rect x="475" y="313.5" width="7.5" height="7.5" opacity="0.36"/><rect x="482.5" y="313.5" width="7.5" height="7.5" opacity="0.27"/><rect x="490" y="313.5" width="7.5" height="7.5" opacity="0.15"/><rect x="497.5" y="313.5" width="7.5" height="7.5" opacity="0.06"/></g>
+        <rect x="627" y="213" width="126" height="126" rx="4" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <g fill="#A50ABD" stroke="none"><rect x="675" y="223.5" width="7.5" height="7.5" opacity="0.19"/><rect x="682.5" y="223.5" width="7.5" height="7.5" opacity="0.29"/><rect x="690" y="223.5" width="7.5" height="7.5" opacity="0.28"/><rect x="697.5" y="223.5" width="7.5" height="7.5" opacity="0.18"/><rect x="705" y="223.5" width="7.5" height="7.5" opacity="0.09"/><rect x="645" y="231" width="7.5" height="7.5" opacity="0.19"/><rect x="652.5" y="231" width="7.5" height="7.5" opacity="0.27"/><rect x="660" y="231" width="7.5" height="7.5" opacity="0.42"/><rect x="667.5" y="231" width="7.5" height="7.5" opacity="0.39"/><rect x="675" y="231" width="7.5" height="7.5" opacity="0.67"/><rect x="682.5" y="231" width="7.5" height="7.5" opacity="0.67"/><rect x="690" y="231" width="7.5" height="7.5" opacity="0.32"/><rect x="697.5" y="231" width="7.5" height="7.5" opacity="0.25"/><rect x="705" y="231" width="7.5" height="7.5" opacity="0.39"/><rect x="712.5" y="231" width="7.5" height="7.5" opacity="0.37"/><rect x="720" y="231" width="7.5" height="7.5" opacity="0.13"/><rect x="645" y="238.5" width="7.5" height="7.5" opacity="0.44"/><rect x="720" y="238.5" width="7.5" height="7.5" opacity="0.63"/><rect x="637.5" y="246" width="7.5" height="7.5" opacity="0.11"/><rect x="645" y="246" width="7.5" height="7.5" opacity="0.79"/><rect x="660" y="246" width="7.5" height="7.5" opacity="0.55"/><rect x="667.5" y="246" width="7.5" height="7.5" opacity="0.30"/><rect x="675" y="246" width="7.5" height="7.5" opacity="0.45"/><rect x="682.5" y="246" width="7.5" height="7.5" opacity="0.36"/><rect x="690" y="246" width="7.5" height="7.5" opacity="0.34"/><rect x="697.5" y="246" width="7.5" height="7.5" opacity="0.37"/><rect x="705" y="246" width="7.5" height="7.5" opacity="0.86"/><rect x="712.5" y="246" width="7.5" height="7.5" opacity="0.28"/><rect x="720" y="246" width="7.5" height="7.5" opacity="0.97"/><rect x="727.5" y="246" width="7.5" height="7.5" opacity="0.54"/><rect x="735" y="246" width="7.5" height="7.5" opacity="0.22"/><rect x="630" y="253.5" width="7.5" height="7.5" opacity="0.06"/><rect x="637.5" y="253.5" width="7.5" height="7.5" opacity="0.30"/><rect x="645" y="253.5" width="7.5" height="7.5" opacity="0.93"/><rect x="660" y="253.5" width="7.5" height="7.5" opacity="0.99"/><rect x="675" y="253.5" width="7.5" height="7.5" opacity="0.85"/><rect x="682.5" y="253.5" width="7.5" height="7.5" opacity="0.13"/><rect x="690" y="253.5" width="7.5" height="7.5" opacity="0.68"/><rect x="705" y="253.5" width="7.5" height="7.5" opacity="1.00"/><rect x="720" y="253.5" width="7.5" height="7.5" opacity="0.92"/><rect x="727.5" y="253.5" width="7.5" height="7.5" opacity="0.13"/><rect x="735" y="253.5" width="7.5" height="7.5" opacity="0.48"/><rect x="742.5" y="253.5" width="7.5" height="7.5" opacity="0.17"/><rect x="630" y="261" width="7.5" height="7.5" opacity="0.23"/><rect x="637.5" y="261" width="7.5" height="7.5" opacity="0.42"/><rect x="645" y="261" width="7.5" height="7.5" opacity="0.73"/><rect x="660" y="261" width="7.5" height="7.5" opacity="0.58"/><rect x="675" y="261" width="7.5" height="7.5" opacity="0.75"/><rect x="682.5" y="261" width="7.5" height="7.5" opacity="0.24"/><rect x="690" y="261" width="7.5" height="7.5" opacity="0.52"/><rect x="697.5" y="261" width="7.5" height="7.5" opacity="0.19"/><rect x="705" y="261" width="7.5" height="7.5" opacity="0.86"/><rect x="720" y="261" width="7.5" height="7.5" opacity="1.00"/><rect x="735" y="261" width="7.5" height="7.5" opacity="0.39"/><rect x="742.5" y="261" width="7.5" height="7.5" opacity="0.31"/><rect x="630" y="268.5" width="7.5" height="7.5" opacity="0.35"/><rect x="637.5" y="268.5" width="7.5" height="7.5" opacity="0.15"/><rect x="645" y="268.5" width="7.5" height="7.5" opacity="0.51"/><rect x="660" y="268.5" width="7.5" height="7.5" opacity="0.41"/><rect x="675" y="268.5" width="7.5" height="7.5" opacity="0.10"/><rect x="697.5" y="268.5" width="7.5" height="7.5" opacity="0.06"/><rect x="705" y="268.5" width="7.5" height="7.5" opacity="0.28"/><rect x="720" y="268.5" width="7.5" height="7.5" opacity="0.50"/><rect x="735" y="268.5" width="7.5" height="7.5" opacity="0.39"/><rect x="742.5" y="268.5" width="7.5" height="7.5" opacity="0.21"/><rect x="630" y="276" width="7.5" height="7.5" opacity="0.34"/><rect x="645" y="276" width="7.5" height="7.5" opacity="0.74"/><rect x="660" y="276" width="7.5" height="7.5" opacity="0.82"/><rect x="675" y="276" width="7.5" height="7.5" opacity="0.35"/><rect x="690" y="276" width="7.5" height="7.5" opacity="0.11"/><rect x="705" y="276" width="7.5" height="7.5" opacity="0.60"/><rect x="720" y="276" width="7.5" height="7.5" opacity="0.71"/><rect x="735" y="276" width="7.5" height="7.5" opacity="0.86"/><rect x="630" y="283.5" width="7.5" height="7.5" opacity="0.11"/><rect x="645" y="283.5" width="7.5" height="7.5" opacity="0.84"/><rect x="660" y="283.5" width="7.5" height="7.5" opacity="0.89"/><rect x="675" y="283.5" width="7.5" height="7.5" opacity="1.00"/><rect x="682.5" y="283.5" width="7.5" height="7.5" opacity="0.24"/><rect x="690" y="283.5" width="7.5" height="7.5" opacity="0.67"/><rect x="697.5" y="283.5" width="7.5" height="7.5" opacity="0.10"/><rect x="705" y="283.5" width="7.5" height="7.5" opacity="1.00"/><rect x="720" y="283.5" width="7.5" height="7.5" opacity="0.99"/><rect x="735" y="283.5" width="7.5" height="7.5" opacity="0.65"/><rect x="637.5" y="291" width="7.5" height="7.5" opacity="0.09"/><rect x="645" y="291" width="7.5" height="7.5" opacity="0.78"/><rect x="652.5" y="291" width="7.5" height="7.5" opacity="0.24"/><rect x="660" y="291" width="7.5" height="7.5" opacity="0.87"/><rect x="667.5" y="291" width="7.5" height="7.5" opacity="0.30"/><rect x="675" y="291" width="7.5" height="7.5" opacity="0.82"/><rect x="682.5" y="291" width="7.5" height="7.5" opacity="0.22"/><rect x="690" y="291" width="7.5" height="7.5" opacity="0.30"/><rect x="697.5" y="291" width="7.5" height="7.5" opacity="0.25"/><rect x="705" y="291" width="7.5" height="7.5" opacity="0.81"/><rect x="712.5" y="291" width="7.5" height="7.5" opacity="0.38"/><rect x="720" y="291" width="7.5" height="7.5" opacity="0.55"/><rect x="727.5" y="291" width="7.5" height="7.5" opacity="0.30"/><rect x="735" y="291" width="7.5" height="7.5" opacity="0.26"/><rect x="645" y="298.5" width="7.5" height="7.5" opacity="0.62"/><rect x="660" y="298.5" width="7.5" height="7.5" opacity="0.07"/><rect x="675" y="298.5" width="7.5" height="7.5" opacity="0.10"/><rect x="705" y="298.5" width="7.5" height="7.5" opacity="0.24"/><rect x="727.5" y="298.5" width="7.5" height="7.5" opacity="0.38"/><rect x="735" y="298.5" width="7.5" height="7.5" opacity="0.14"/><rect x="645" y="306" width="7.5" height="7.5" opacity="0.53"/><rect x="652.5" y="306" width="7.5" height="7.5" opacity="0.24"/><rect x="660" y="306" width="7.5" height="7.5" opacity="0.59"/><rect x="667.5" y="306" width="7.5" height="7.5" opacity="0.46"/><rect x="675" y="306" width="7.5" height="7.5" opacity="0.42"/><rect x="682.5" y="306" width="7.5" height="7.5" opacity="0.40"/><rect x="690" y="306" width="7.5" height="7.5" opacity="0.39"/><rect x="697.5" y="306" width="7.5" height="7.5" opacity="0.30"/><rect x="705" y="306" width="7.5" height="7.5" opacity="0.49"/><rect x="712.5" y="306" width="7.5" height="7.5" opacity="0.48"/><rect x="720" y="306" width="7.5" height="7.5" opacity="0.81"/><rect x="727.5" y="306" width="7.5" height="7.5" opacity="0.23"/><rect x="735" y="306" width="7.5" height="7.5" opacity="0.12"/><rect x="645" y="313.5" width="7.5" height="7.5" opacity="0.28"/><rect x="652.5" y="313.5" width="7.5" height="7.5" opacity="0.38"/><rect x="660" y="313.5" width="7.5" height="7.5" opacity="0.51"/><rect x="667.5" y="313.5" width="7.5" height="7.5" opacity="0.46"/><rect x="675" y="313.5" width="7.5" height="7.5" opacity="0.46"/><rect x="682.5" y="313.5" width="7.5" height="7.5" opacity="0.29"/><rect x="690" y="313.5" width="7.5" height="7.5" opacity="0.23"/><rect x="697.5" y="313.5" width="7.5" height="7.5" opacity="0.43"/><rect x="705" y="313.5" width="7.5" height="7.5" opacity="0.73"/><rect x="712.5" y="313.5" width="7.5" height="7.5" opacity="0.77"/><rect x="720" y="313.5" width="7.5" height="7.5" opacity="0.37"/><rect x="667.5" y="321" width="7.5" height="7.5" opacity="0.06"/><rect x="675" y="321" width="7.5" height="7.5" opacity="0.17"/><rect x="682.5" y="321" width="7.5" height="7.5" opacity="0.32"/><rect x="690" y="321" width="7.5" height="7.5" opacity="0.41"/><rect x="697.5" y="321" width="7.5" height="7.5" opacity="0.39"/><rect x="705" y="321" width="7.5" height="7.5" opacity="0.26"/><rect x="712.5" y="321" width="7.5" height="7.5" opacity="0.11"/></g>
+        <path d="M302 276H388" marker-end="url(#s5cAr)"/>
+        <path d="M532 276H618" marker-end="url(#s5cAr)"/>
+        </g>
+        <text class="s5cH" x="40" y="28">SQUEEZE, THEN OPEN</text>
+        <text class="s5cH" x="56" y="132">ring</text>
+        <text class="s5cM" x="528" y="178">error 0.111</text>
+        <text class="s5cM" x="758" y="178">error 0.021</text>
+        <text class="s5cH" x="56" y="282">fine bars</text>
+        <text class="s5cM" x="528" y="328">error 0.539</text>
+        <text class="s5cM" x="758" y="328">error 0.457</text>
+        <text class="s5cA" x="170" y="52">ORIGINAL, 256 NUMBERS</text>
+        <text class="s5cA" x="400" y="52">FROM 16</text>
+        <text class="s5cA" x="630" y="52">FROM 64</text>
+        <text class="s5cN" x="40" y="368">An error of 0 is perfect. The compressor learned from 2,000 pictures of outlines and never saw thin bars.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the squeeze keeps what it has seen before and drops what it has not</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>A ceiling that no prompt can raise<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The ring survives, because the compressor has seen many outlines like it. The bars are gone, even with 64 numbers kept. If the decoder cannot make thin bars, the diffusion model behind it will not produce them, whatever you type.</p>
+        <p>The authors say the same of the real thing: their reconstruction step can become a bottleneck for tasks that need fine accuracy in pixels.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What our stand-in is, and what it is not<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The compressor on this page is the simplest there is. It is called principal component analysis: find the few directions in which the examples differ most, and keep only those. Image models use a trained network that is far better at this. The reason for the loss is shared. The numbers are not.</p>
+        <p>To keep the bench small, there is no diffusion inside the squeezed version here. You see the squeeze and the opening only.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along · squeeze six pictures</span>
+      <h2>Find what will not come back</h2>
+      <span class="tag demo">★ 23 min</span>
+    </div>
+    <p class="lede">Six pictures of 16 by 16 pixels, and one slider: how many numbers to keep. Four pictures look like what the compressor learned from. Two do not.</p>
+
+    <div id="dfm-squeeze"></div>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Error after squeezing, by numbers kept. New outlines fall from 0.216 at 2 numbers to 0.036 at 64. The tiny ring only falls from 0.208 to 0.132. Fine bars stay between 0.563 and 0.457.">
+        <defs>
+          <filter id="s5dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="109" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s5dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#A50ABD" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s5dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#221424" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s5dH { font: 800 12px Inter, sans-serif; fill: #221424; }
+          .s5dS { font: 400 11px Inter, sans-serif; fill: #654F69; }
+          .s5dB { font: 800 11px Inter, sans-serif; fill: #635B08; }
+          .s5dA { font: 700 11px Inter, sans-serif; fill: #A50ABD; }
+          .s5dR { font: 700 11px Inter, sans-serif; fill: #991B1B; }
+        </style>
+        <g filter="url(#s5dSk)" fill="none" stroke="#221424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M90 54 L90 270 L710 270" stroke="#221424" stroke-width="1.8"/>
+        <path d="M110 61.9 L226 63.3 L342 65.5 L458 70.6 L574 83.9 L690 100.9" stroke="#991B1B" stroke-width="3.5"/>
+        <circle cx="110" cy="61.9" r="4" fill="#991B1B" stroke="none"/>
+        <circle cx="226" cy="63.3" r="4" fill="#991B1B" stroke="none"/>
+        <circle cx="342" cy="65.5" r="4" fill="#991B1B" stroke="none"/>
+        <circle cx="458" cy="70.6" r="4" fill="#991B1B" stroke="none"/>
+        <circle cx="574" cy="83.9" r="4" fill="#991B1B" stroke="none"/>
+        <circle cx="690" cy="100.9" r="4" fill="#991B1B" stroke="none"/>
+        <path d="M110 193.1 L226 193.3 L342 197.6 L458 198.9 L574 208 L690 221.3" stroke="#635B08" stroke-width="3.5" stroke-dasharray="8 6"/>
+        <circle cx="110" cy="193.1" r="4" fill="#635B08" stroke="none"/>
+        <circle cx="226" cy="193.3" r="4" fill="#635B08" stroke="none"/>
+        <circle cx="342" cy="197.6" r="4" fill="#635B08" stroke="none"/>
+        <circle cx="458" cy="198.9" r="4" fill="#635B08" stroke="none"/>
+        <circle cx="574" cy="208" r="4" fill="#635B08" stroke="none"/>
+        <circle cx="690" cy="221.3" r="4" fill="#635B08" stroke="none"/>
+        <path d="M110 190.1 L226 199.4 L342 210.9 L458 225.1 L574 242.2 L690 256.6" stroke="#A50ABD" stroke-width="3.5"/>
+        <circle cx="110" cy="190.1" r="4" fill="#A50ABD" stroke="none"/>
+        <circle cx="226" cy="199.4" r="4" fill="#A50ABD" stroke="none"/>
+        <circle cx="342" cy="210.9" r="4" fill="#A50ABD" stroke="none"/>
+        <circle cx="458" cy="225.1" r="4" fill="#A50ABD" stroke="none"/>
+        <circle cx="574" cy="242.2" r="4" fill="#A50ABD" stroke="none"/>
+        <circle cx="690" cy="256.6" r="4" fill="#A50ABD" stroke="none"/>
+        </g>
+        <text class="s5dH" x="40" y="28">ERROR AFTER OPENING, BY NUMBERS KEPT</text>
+        <text class="s5dS" x="80" y="274" text-anchor="end">0</text>
+        <text class="s5dS" x="80" y="200" text-anchor="end">0.2</text>
+        <text class="s5dS" x="80" y="126" text-anchor="end">0.4</text>
+        <text class="s5dS" x="80" y="52" text-anchor="end">0.6</text>
+        <text class="s5dR" x="704" y="104.9">fine bars, 0.457</text>
+        <text class="s5dB" x="704" y="225.3">tiny ring, 0.132</text>
+        <text class="s5dA" x="704" y="260.6">200 new outlines, 0.036</text>
+        <text class="s5dS" x="110" y="290" text-anchor="middle">2</text>
+        <text class="s5dS" x="226" y="290" text-anchor="middle">4</text>
+        <text class="s5dS" x="342" y="290" text-anchor="middle">8</text>
+        <text class="s5dS" x="458" y="290" text-anchor="middle">16</text>
+        <text class="s5dS" x="574" y="290" text-anchor="middle">32</text>
+        <text class="s5dS" x="690" y="290" text-anchor="middle">64</text>
+        <text class="s5dS" x="700" y="308" text-anchor="end">numbers kept, of 256</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - keeping more numbers helps the familiar shapes and hardly touches the bars</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Start with the ring and 32 numbers.</strong> Eight times fewer, and the error is 0.078: a ring, a little soft. Go to 64 and it is 0.021, marked good.</p>
+      </div>
+      <div class="step">
+        <p><strong>Go down to 8, then 2.</strong> The picture turns into a cloud. It looks like the average of everything the compressor ever saw. You met that blur in session 2.</p>
+      </div>
+      <div class="step">
+        <p><strong>Switch to the square at 32.</strong> 0.035, better than the ring. The same budget does not buy the same quality for every picture.</p>
+        <div class="prompt-box good"><span class="label">★ Step 1 · error with 32 and 64 numbers kept</span><span class="dfm-pre">picture       32       64
+ring        0.078    0.021
+square      0.035    0.021
+triangle    0.037    0.021
+wave        0.060    0.029
+tiny ring   0.168    0.132
+fine bars   0.503    0.457</span></div>
+      </div>
+      <div class="step">
+        <p><strong>Now the tiny ring.</strong> A small thing in a corner. Even at 64 it is marked lost. Think of the face of someone at the back of a crowd.</p>
+        <div class="prompt-box good"><span class="label">★ Step 2 · the averages</span><span class="dfm-pre">kept    new outlines   tiny ring   fine bars
+2          0.216         0.208       0.563
+4          0.191         0.207       0.559
+8          0.160         0.196       0.553
+16         0.121         0.192       0.539
+32         0.075         0.168       0.503
+64         0.036         0.132       0.457</span></div>
+      </div>
+      <div class="step">
+        <p><strong>And the fine bars.</strong> Think of small print, a barcode, the weave of a cloth. Going from 2 to 64 numbers hardly helps, since none of the 64 was learned for this.</p>
+      </div>
+      <div class="step">
+        <p><strong>See it in a few lines.</strong> The script learns to squeeze soft bumps, then meets stripes.</p>
+        <div class="prompt-box good"><span class="label">★ Step 3 · squeeze.py, with its real output</span><span class="dfm-pre">import numpy as np
+rng = np.random.default_rng(1)
+row = np.arange(64)
+
+def smooth(n):                                  # soft bumps: 64 numbers, but only two choices behind them
+    middle, width = rng.uniform(10, 54, (n, 1)), rng.uniform(4, 10, (n, 1))
+    return np.exp(-((row - middle) / width) ** 2)
+
+seen = smooth(2000)
+mean = seen.mean(0)
+parts = np.linalg.svd(seen - mean, full_matrices=False)[2]
+
+new, stripes = smooth(200), np.tile([0.0, 1.0], 32)[None]
+for keep in (2, 4, 8, 16):
+    p = parts[:keep]
+    error = [np.sqrt(((mean + (x - mean) @ p.T @ p - x) ** 2).mean()) for x in (new, stripes)]
+    print("keep", keep, "of 64: new bump error", round(error[0], 3), "| stripes error", round(error[1], 3))
+
+# keep 2 of 64: new bump error 0.162 | stripes error 0.595
+# keep 4 of 64: new bump error 0.089 | stripes error 0.595
+# keep 8 of 64: new bump error 0.029 | stripes error 0.52
+# keep 16 of 64: new bump error 0.002 | stripes error 0.501</span></div>
+      </div>
+      <div class="step">
+        <p><strong>Add line 5 to your dial sheet.</strong></p>
+        <div class="prompt-box good"><span class="label">★ Step 4 · dial sheet, line 5</span><span class="dfm-pre dfm-say">SIZE AND FINE DETAIL
+what happens:    the picture is made small, then opened up
+signs of a loss: small print, thin lines, small faces, fine patterns
+what to try:     make the detail larger in the frame, or crop and redo
+what won't help: more steps, more push, a longer prompt
+add by hand:     exact text, logos, barcodes, measurements</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 6</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Find the smallest budget</strong> that gives "good" for each of the four shapes. Which one is cheapest?</li>
+      <li><strong>Draw a picture on paper</strong> that this compressor would ruin, and say why.</li>
+      <li><strong>Test your own tool.</strong> Ask for a street scene with a readable shop sign far away, then for the sign alone, filling the frame. Compare.</li>
+      <li><strong>Change the script</strong> so that half of the training examples are stripes. What happens to both errors?</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 5 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · What does a latent diffusion model add noise to?</p>
+      <button class="qopt" type="button">A · The pixels of the photo</button>
+      <button class="qopt" type="button">B · The words of the prompt</button>
+      <button class="qopt" type="button">C · A small block of numbers that stands for the picture</button>
+      <button class="qopt" type="button">D · The colours only</button>
+      <p class="qwhy">The picture is squeezed first. The whole walk happens in the small block, and a decoder opens it at the end.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · The fine bars stay lost even with 64 numbers kept. Why?</p>
+      <button class="qopt" type="button">A · The compressor learned from outlines, so none of its 64 numbers describes thin bars</button>
+      <button class="qopt" type="button">B · The bars are too bright</button>
+      <button class="qopt" type="button">C · 64 is more than the picture has</button>
+      <button class="qopt" type="button">D · The network was not run often enough</button>
+      <p class="qwhy">A learned squeeze keeps what its examples had in common. Anything else is forced into the wrong terms.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · Small text in your image comes out as mush. Which change is most likely to help?</p>
+      <button class="qopt" type="button">A · More steps</button>
+      <button class="qopt" type="button">B · A higher guidance scale</button>
+      <button class="qopt" type="button">C · A different seed</button>
+      <button class="qopt" type="button">D · Make the text larger in the frame, or add it afterwards</button>
+      <p class="qwhy">Steps, push and seed all act inside the small block. They cannot restore detail that the block cannot hold.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Squeeze, walk, open; shrinking by 4 to 16 works best; 38 points; the reconstruction limit</span><span class="note"><a href="https://arxiv.org/abs/2112.10752">Rombach et al., High-Resolution Image Synthesis with Latent Diffusion Models (2022) ↗</a>. Read in part: sections 3.1, 3.3, 4.1 and 5</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">A transformer in place of the U-Net</span><span class="note"><a href="https://arxiv.org/abs/2212.09748">Peebles and Xie, Scalable Diffusion Models with Transformers (2022) ↗</a>. Read in part: abstract, sections 3 and 4</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Every error on the bench</span><span class="note">Computed in your browser and matched by a separate Python program</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The six pictures and the marks good, blurred, lost</span><span class="note">Constructed for teaching. The limits 0.05 and 0.12 are our choice</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Small print, fingers and far faces</span><span class="note">A reasoned link from the squeeze to a common complaint. Other causes exist, and we did not measure them. For lettering, see <a href="https://phoebefu6.github.io/learn-ai-illustration-with-phoebe/">AI Illustration ↗</a></span></div>
+    </div>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 5 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Latent</b><span>A small block of numbers that stands for the picture.</span></div>
+      <div class="cheat-item"><b>The saving</b><span>196,608 numbers down to 4,096: 48 times fewer.</span></div>
+      <div class="cheat-item"><b>The order</b><span>Squeeze, walk back from noise, open once.</span></div>
+      <div class="cheat-item"><b>The words</b><span>Looked up at every step, inside the small block.</span></div>
+      <div class="cheat-item"><b>The ceiling</b><span>What the decoder cannot make, no prompt can ask for.</span></div>
+      <div class="cheat-item"><b>What gets lost</b><span>Small, thin, rare: print, bars, far faces.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>A video is many pictures, and they have to agree with each other. Session 6 shows why that is harder than it sounds, what happens when a model hands back its training pictures, and why a clip that looks right can still be wrong. Then you complete your dial sheet.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 5 of 6 · learn-diffusion-models-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="04-steering-with-words.html">← Prev: Steering with words: guidance</a> &nbsp;·&nbsp; <a href="06-from-image-to-video.html">Next: From image to video, and the limits →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/dfm-squeeze.js?v=4"></script>
+<script src="../assets/dfm-live.js?v=4"></script>
+<script src="../assets/app.js?v=4"></script>
+</body>
+</html>

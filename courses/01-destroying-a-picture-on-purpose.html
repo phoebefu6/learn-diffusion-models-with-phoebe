@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 1 of 6. Add noise to a picture one level at a time, in your browser, and find the point where the shape is gone. The first half of how diffusion models work, with every sum small enough to do by hand.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Destroying a picture on purpose - learn diffusion models with phoebe">
+<meta property="og:description" content="Session 1 of 6. One dot, one sum, a hundred levels. Destroy a ring in your browser and see why destroying pictures is how a model learns to make them.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-diffusion-models-with-phoebe/courses/01-destroying-a-picture-on-purpose.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-diffusion-models-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Destroying a picture on purpose - learn diffusion models with phoebe">
+<meta name="twitter:description" content="Session 1 of 6. One dot, one sum, a hundred levels. Destroy a ring in your browser and see why destroying pictures is how a model learns to make them.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-diffusion-models-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 1 · Destroying a picture on purpose - learn diffusion models with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-diffusion-models-with-phoebe</a> / Session 1 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Diffusion Models with Phoebe · Session 1 of 6</div>
+    <h1>Destroying a picture <span class="accent">on purpose</span></h1>
+    <p class="sub">An image model learns to draw by watching pictures fall apart. That sounds backwards, so tonight we do it slowly, with shapes made of dots. You add noise one level at a time, find the moment the shape disappears, and see why wrecking a picture on purpose gives a network something it can learn from.</p>
+    <div class="chip-row">
+      <span class="chip level">🟢 Foundations</span>
+      <span class="chip audience">Leaders, analysts, builders</span>
+      <span class="chip audience">No code needed</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · One sum, a hundred levels</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: wreck four shapes</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">One question runs through all six sessions: <strong>how does a picture come out of noise?</strong> The examples are four shapes made of dots: a ring, a square, a triangle and a wave. They are constructed, and small enough that a real model of them runs in your browser. The method is the one behind the best-known image tools. Only the size is different.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> The one sum that turns any picture into noise, worked by hand. Your own answer to when a shape is gone. And line 1 of your <strong>dial sheet</strong>, a one-page guide to what each control on an image tool really does.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the forward process</span>
+      <h2>One dot, one sum</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Start with something so small you can do it by hand. A dot is two numbers: how far across, how far up. To noise it, shrink both numbers a little and add a random amount to each. That is the entire method, and it is the same for a dot, a pixel or a whole film.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 344" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One dot at noise level 20. The clean dot is at -0.437 across and -1.091 up. It is multiplied by 0.816, then 0.578 times the random numbers 1.221 and 0.437 is added. The noisy dot lands at 0.350 across and -0.637 up.">
+        <defs>
+          <filter id="s1aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s1aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#A50ABD" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s1aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#221424" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s1aH { font: 800 12px Inter, sans-serif; fill: #221424; }
+          .s1aL { font: 600 12px Inter, sans-serif; fill: #221424; }
+          .s1aS { font: 400 11px Inter, sans-serif; fill: #654F69; }
+          .s1aB { font: 800 11px Inter, sans-serif; fill: #635B08; }
+          .s1aV { font: 800 18px Inter, sans-serif; fill: #5D066B; }
+          .s1aA { font: 700 11px Inter, sans-serif; fill: #A50ABD; }
+          .s1aN { font: 400 12px Inter, sans-serif; fill: #654F69; }
+          .s1aM { font: 600 11.5px Inter, sans-serif; fill: #221424; }
+        </style>
+        <g filter="url(#s1aSk)" fill="none" stroke="#221424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="40" y="44" width="300" height="264" rx="8" transform="rotate(-0.3 190 176)" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <path d="M305.2 176 L302.7 152 L295.2 129.1 L283.2 108.3 L267.1 90.4 L247.6 76.2 L225.6 66.4 L202 61.4 L178 61.4 L154.4 66.4 L132.4 76.2 L112.9 90.4 L96.8 108.3 L84.8 129.1 L77.3 152 L74.8 176 L77.3 200 L84.8 222.9 L96.8 243.7 L112.9 261.6 L132.4 275.8 L154.4 285.6 L178 290.6 L202 290.6 L225.6 285.6 L247.6 275.8 L267.1 261.6 L283.2 243.7 L295.2 222.9 L302.7 200 L305.2 176" stroke="#ECE48D" stroke-width="9"/>
+        <circle cx="148.1" cy="280.7" r="7" fill="#5D066B"/>
+        <circle cx="155.8" cy="261.4" r="5" fill="#FFFFFF"/>
+        <circle cx="223.6" cy="237.2" r="8" fill="#A50ABD"/>
+        <path d="M162.8 258.4L213.6 242.2" marker-end="url(#s1aAr)"/>
+        <path d="M112 288L143.1 287.7" stroke="#654F69" stroke-width="1.5"/>
+        <rect x="380" y="64" width="130" height="84" rx="8" transform="rotate(-0.4 445 106)" fill="#FBF0FC" stroke="#A50ABD"/>
+        <rect x="546" y="64" width="130" height="84" rx="8" transform="rotate(-0.4 611 106)" fill="#FFFFFF"/>
+        <rect x="716" y="64" width="124" height="84" rx="8" transform="rotate(0.4 778 106)" fill="#ECE48D" stroke="#635B08"/>
+        <path d="M680 106H708" marker-end="url(#s1aAr)"/>
+        <rect x="380" y="188" width="130" height="84" rx="8" transform="rotate(0.4 445 230)" fill="#FBF0FC" stroke="#A50ABD"/>
+        <rect x="546" y="188" width="130" height="84" rx="8" transform="rotate(-0.4 611 230)" fill="#FFFFFF"/>
+        <rect x="716" y="188" width="124" height="84" rx="8" transform="rotate(0.4 778 230)" fill="#ECE48D" stroke="#635B08"/>
+        <path d="M680 230H708" marker-end="url(#s1aAr)"/>
+        </g>
+        <text class="s1aH" x="40" y="28">ONE DOT ON THE RING, NOISE LEVEL 20</text>
+        <text class="s1aL" x="60" y="298">clean dot</text>
+        <text class="s1aL" x="236" y="226">noisy dot</text>
+        <text class="s1aS" x="170" y="270">pushed</text>
+        <text class="s1aA" x="394" y="86">ACROSS: PICTURE</text>
+        <text class="s1aM" x="394" y="110">0.816 x</text>
+        <text class="s1aV" x="394" y="134">-0.437</text>
+        <text class="s1aA" x="560" y="86">NOISE</text>
+        <text class="s1aM" x="560" y="110">0.578 x</text>
+        <text class="s1aV" x="560" y="134">1.221</text>
+        <text class="s1aB" x="730" y="86">NOISY DOT</text>
+        <text class="s1aV" x="730" y="122">0.350</text>
+        <text class="s1aH" x="524" y="112">+</text>
+        <text class="s1aA" x="394" y="210">UP: PICTURE</text>
+        <text class="s1aM" x="394" y="234">0.816 x</text>
+        <text class="s1aV" x="394" y="258">-1.091</text>
+        <text class="s1aA" x="560" y="210">NOISE</text>
+        <text class="s1aM" x="560" y="234">0.578 x</text>
+        <text class="s1aV" x="560" y="258">0.437</text>
+        <text class="s1aB" x="730" y="210">NOISY DOT</text>
+        <text class="s1aV" x="730" y="246">-0.637</text>
+        <text class="s1aH" x="524" y="236">+</text>
+        <text class="s1aN" x="380" y="302">The two multipliers are the same for every dot at this level.</text>
+        <text class="s1aN" x="380" y="322">Only the random push is different.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - shrink the clean dot a little, then push it by a random amount</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The sum in words, then in symbols<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <strong>Noisy = picture multiplier x clean + noise multiplier x random number.</strong> At level 20 the multipliers are 0.816 and 0.578. The random numbers come from the bell curve (the normal distribution): mostly between -2 and 2, centred on zero.
+        <p>In the papers this is x<sub>t</sub> = &radic;&#x101;<sub>t</sub> x<sub>0</sub> + &radic;(1 - &#x101;<sub>t</sub>) &epsilon;. The x<sub>0</sub> is the clean picture, t is the noise level, &epsilon; is the random number, and &#x101;<sub>t</sub> (say "alpha bar") is the share of the picture left, squared. For level 20 it is 0.665, and its square root is 0.816.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Why shrink the picture as well?<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>If you only added noise, the numbers would grow and grow. Shrinking keeps the overall size steady: the squares of the two multipliers always add up to 1. At level 20, 0.665 + 0.335 = 1.</p>
+        <p>That matters at the far end. By level 100 every picture, whatever it was, looks like the same plain bell-curve noise. So there is one starting point for the way back, and it is easy to make: draw random numbers.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The first diffusion paper used dots too.</strong> In 2015 Jascha Sohl-Dickstein and colleagues borrowed the idea from the physics of gases: "systematically and slowly destroy structure in a data distribution", then learn to restore it. Figure 1 of that paper is a two-dimensional spiral of dots, spreading out into noise and coming back.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers the noise schedule</span>
+      <h2>A hundred small levels</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">Destroying the picture in one go would teach nothing. The trick is to do it in many small levels, from untouched to unrecognisable. The list of how much noise each level holds is called the <strong>noise schedule</strong>.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 396" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two curves over noise levels 0 to 100. The picture multiplier falls from 1 to 0.005 while the noise multiplier rises from 0 to 1. They cross near level 26. Below, the ring at levels 0, 10, 20, 40 and 100, where a perfect judge names the shape of 91, 42, 33, 26 and 24 percent of dots.">
+        <defs>
+          <filter id="s1bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="17" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s1bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#A50ABD" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s1bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#221424" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s1bH { font: 800 12px Inter, sans-serif; fill: #221424; }
+          .s1bL { font: 600 12px Inter, sans-serif; fill: #221424; }
+          .s1bS { font: 400 11px Inter, sans-serif; fill: #654F69; }
+          .s1bB { font: 800 11px Inter, sans-serif; fill: #635B08; }
+          .s1bA { font: 700 11px Inter, sans-serif; fill: #A50ABD; }
+          .s1bN { font: 400 12px Inter, sans-serif; fill: #654F69; }
+        </style>
+        <g filter="url(#s1bSk)" fill="none" stroke="#221424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M90 54 L90 176 L830 176" stroke="#221424" stroke-width="1.8"/>
+        <path d="M90 54 L127 55.5 L164 60 L201 67.2 L238 76.5 L275 87.4 L312 99.1 L349 111.1 L386 122.6 L423 133.3 L460 142.8 L497 150.9 L534 157.5 L571 162.8 L608 166.8 L645 169.8 L682 171.9 L719 173.4 L756 174.4 L793 175 L830 175.4" stroke="#A50ABD" stroke-width="3.5"/>
+        <path d="M90 176 L127 156.8 L164 138.2 L201 120.9 L238 105.4 L275 92.2 L312 81.3 L349 72.7 L386 66.3 L423 61.7 L460 58.6 L497 56.6 L534 55.4 L571 54.7 L608 54.3 L645 54.2 L682 54.1 L719 54 L756 54 L793 54 L830 54" stroke="#635B08" stroke-width="3.5" stroke-dasharray="8 6"/>
+        <rect x="42" y="212" width="132" height="112" rx="8" transform="rotate(-0.3 108 268)" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <g fill="#A50ABD" stroke="none"><circle cx="99.3" cy="289.8" r="1.9"/><circle cx="87.3" cy="281" r="1.9"/><circle cx="112.1" cy="291.6" r="1.9"/><circle cx="100.3" cy="245.3" r="1.9"/><circle cx="107.5" cy="244" r="1.9"/><circle cx="125.6" cy="251" r="1.9"/><circle cx="121.6" cy="287.7" r="1.9"/><circle cx="90.1" cy="251.8" r="1.9"/><circle cx="83.6" cy="269.9" r="1.9"/><circle cx="86.9" cy="278.7" r="1.9"/><circle cx="129.6" cy="277.9" r="1.9"/><circle cx="118.7" cy="245.2" r="1.9"/><circle cx="93.5" cy="248.2" r="1.9"/><circle cx="128.4" cy="256.2" r="1.9"/><circle cx="131.5" cy="261" r="1.9"/><circle cx="122.2" cy="287.1" r="1.9"/><circle cx="84.7" cy="273.7" r="1.9"/><circle cx="108.1" cy="244.1" r="1.9"/><circle cx="115.7" cy="290.6" r="1.9"/><circle cx="131" cy="273.9" r="1.9"/><circle cx="112.3" cy="291.6" r="1.9"/><circle cx="88.2" cy="254.6" r="1.9"/><circle cx="110.6" cy="292" r="1.9"/><circle cx="118.9" cy="289.4" r="1.9"/><circle cx="95.5" cy="288.5" r="1.9"/><circle cx="131.3" cy="269.7" r="1.9"/><circle cx="90.9" cy="284.4" r="1.9"/><circle cx="96.3" cy="247" r="1.9"/><circle cx="111.8" cy="291.5" r="1.9"/><circle cx="110.6" cy="244.2" r="1.9"/><circle cx="87.7" cy="279.7" r="1.9"/><circle cx="117.9" cy="246.2" r="1.9"/><circle cx="110.4" cy="291.9" r="1.9"/><circle cx="109.2" cy="244.4" r="1.9"/><circle cx="96.2" cy="288.9" r="1.9"/><circle cx="91.8" cy="251.2" r="1.9"/><circle cx="84.2" cy="262.8" r="1.9"/><circle cx="85.7" cy="258.5" r="1.9"/><circle cx="113.9" cy="290.8" r="1.9"/><circle cx="124.8" cy="250.2" r="1.9"/><circle cx="124.3" cy="249.8" r="1.9"/><circle cx="89.9" cy="283.6" r="1.9"/><circle cx="117.9" cy="245.4" r="1.9"/><circle cx="97.6" cy="289.9" r="1.9"/><circle cx="132.1" cy="269.9" r="1.9"/><circle cx="114.8" cy="244.5" r="1.9"/><circle cx="87" cy="258.8" r="1.9"/><circle cx="85.3" cy="276" r="1.9"/><circle cx="105.5" cy="244.1" r="1.9"/><circle cx="84.8" cy="267.7" r="1.9"/><circle cx="128.8" cy="256.8" r="1.9"/><circle cx="92.3" cy="285.3" r="1.9"/><circle cx="126.7" cy="252.4" r="1.9"/><circle cx="125.8" cy="284.9" r="1.9"/><circle cx="125.3" cy="284.9" r="1.9"/><circle cx="131.8" cy="273.9" r="1.9"/><circle cx="113.7" cy="291.6" r="1.9"/><circle cx="85.5" cy="276.1" r="1.9"/><circle cx="115.4" cy="245.9" r="1.9"/><circle cx="112.1" cy="244.3" r="1.9"/><circle cx="84.7" cy="261" r="1.9"/><circle cx="104" cy="292" r="1.9"/><circle cx="122.9" cy="286.7" r="1.9"/><circle cx="101.4" cy="244.2" r="1.9"/><circle cx="118.4" cy="290" r="1.9"/><circle cx="109.7" cy="244.3" r="1.9"/><circle cx="95.9" cy="247" r="1.9"/><circle cx="108.8" cy="292" r="1.9"/><circle cx="91.3" cy="250.7" r="1.9"/><circle cx="131.6" cy="261.2" r="1.9"/><circle cx="124.6" cy="285.5" r="1.9"/><circle cx="102.8" cy="291.9" r="1.9"/><circle cx="113" cy="291.6" r="1.9"/><circle cx="95.9" cy="247.1" r="1.9"/><circle cx="111" cy="291.1" r="1.9"/><circle cx="96.9" cy="289.9" r="1.9"/><circle cx="131.5" cy="272.8" r="1.9"/><circle cx="117.1" cy="245.6" r="1.9"/><circle cx="110.6" cy="291.6" r="1.9"/><circle cx="84" cy="264.1" r="1.9"/><circle cx="119.4" cy="289.9" r="1.9"/><circle cx="109.2" cy="243.4" r="1.9"/><circle cx="129.6" cy="259" r="1.9"/><circle cx="84.8" cy="263.8" r="1.9"/><circle cx="102.1" cy="245.2" r="1.9"/><circle cx="131.1" cy="274.9" r="1.9"/><circle cx="83.6" cy="267.5" r="1.9"/><circle cx="131.8" cy="270.3" r="1.9"/><circle cx="90.2" cy="284.3" r="1.9"/><circle cx="107.5" cy="244.1" r="1.9"/><circle cx="102.1" cy="290.6" r="1.9"/><circle cx="85.1" cy="275.3" r="1.9"/><circle cx="108.5" cy="244.4" r="1.9"/><circle cx="102" cy="291.9" r="1.9"/><circle cx="89.8" cy="251.9" r="1.9"/><circle cx="86.1" cy="277.9" r="1.9"/><circle cx="114" cy="291.3" r="1.9"/><circle cx="84.1" cy="265.9" r="1.9"/><circle cx="117.6" cy="289.8" r="1.9"/><circle cx="84.3" cy="262.1" r="1.9"/><circle cx="129.5" cy="277.2" r="1.9"/><circle cx="129.7" cy="259.2" r="1.9"/><circle cx="86.6" cy="278.4" r="1.9"/><circle cx="105.2" cy="292.2" r="1.9"/><circle cx="92.4" cy="286.2" r="1.9"/><circle cx="116.8" cy="246.2" r="1.9"/><circle cx="131.8" cy="264.1" r="1.9"/><circle cx="91.9" cy="250.3" r="1.9"/><circle cx="114.8" cy="245.5" r="1.9"/><circle cx="96.7" cy="247.2" r="1.9"/></g>
+        <rect x="208" y="212" width="132" height="112" rx="8" transform="rotate(0.3 274 268)" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <g fill="#A50ABD" stroke="none"><circle cx="273.3" cy="286" r="1.9"/><circle cx="261.3" cy="279.9" r="1.9"/><circle cx="282" cy="301.2" r="1.9"/><circle cx="267.9" cy="245" r="1.9"/><circle cx="264.8" cy="243.2" r="1.9"/><circle cx="308.1" cy="247.2" r="1.9"/><circle cx="299.1" cy="277.7" r="1.9"/><circle cx="271.8" cy="256.7" r="1.9"/><circle cx="249.7" cy="267.7" r="1.9"/><circle cx="248.4" cy="272" r="1.9"/><circle cx="300.3" cy="286.2" r="1.9"/><circle cx="287.2" cy="243.1" r="1.9"/><circle cx="256" cy="240.1" r="1.9"/><circle cx="291.9" cy="258.3" r="1.9"/><circle cx="292.9" cy="263" r="1.9"/><circle cx="289.8" cy="280.7" r="1.9"/><circle cx="244.8" cy="275.4" r="1.9"/><circle cx="271.6" cy="240.7" r="1.9"/><circle cx="283" cy="292.5" r="1.9"/><circle cx="304" cy="276.6" r="1.9"/><circle cx="277.1" cy="289.2" r="1.9"/><circle cx="265.6" cy="257.8" r="1.9"/><circle cx="275.9" cy="285.5" r="1.9"/><circle cx="288.3" cy="293.2" r="1.9"/><circle cx="256.6" cy="284.9" r="1.9"/><circle cx="292.8" cy="269.8" r="1.9"/><circle cx="267.8" cy="275.4" r="1.9"/><circle cx="251.1" cy="242.3" r="1.9"/><circle cx="266.2" cy="280.9" r="1.9"/><circle cx="281.4" cy="247" r="1.9"/><circle cx="252.7" cy="278.2" r="1.9"/><circle cx="274.4" cy="248.4" r="1.9"/><circle cx="290.7" cy="297.1" r="1.9"/><circle cx="272.8" cy="249.3" r="1.9"/><circle cx="261.3" cy="278.5" r="1.9"/><circle cx="261.8" cy="250.4" r="1.9"/><circle cx="241.7" cy="249.4" r="1.9"/><circle cx="245.7" cy="266.2" r="1.9"/><circle cx="280.1" cy="290.9" r="1.9"/><circle cx="284.2" cy="243.6" r="1.9"/><circle cx="296.6" cy="248.4" r="1.9"/><circle cx="255.2" cy="286.9" r="1.9"/><circle cx="287.9" cy="233.5" r="1.9"/><circle cx="262.8" cy="284.1" r="1.9"/><circle cx="305.6" cy="274.5" r="1.9"/><circle cx="279.4" cy="239.3" r="1.9"/><circle cx="247.8" cy="260.7" r="1.9"/><circle cx="265.7" cy="267.8" r="1.9"/><circle cx="276.5" cy="237.8" r="1.9"/><circle cx="249.1" cy="272.8" r="1.9"/><circle cx="305.1" cy="265.9" r="1.9"/><circle cx="257.1" cy="283.1" r="1.9"/><circle cx="296.3" cy="248.9" r="1.9"/><circle cx="292.3" cy="282.4" r="1.9"/><circle cx="281.5" cy="280.2" r="1.9"/><circle cx="291.2" cy="269.5" r="1.9"/><circle cx="293.3" cy="292.2" r="1.9"/><circle cx="248" cy="284.1" r="1.9"/><circle cx="283.2" cy="250" r="1.9"/><circle cx="264.1" cy="239.9" r="1.9"/><circle cx="239.2" cy="251.9" r="1.9"/><circle cx="269.8" cy="297.5" r="1.9"/><circle cx="290.3" cy="282.4" r="1.9"/><circle cx="269.2" cy="243.6" r="1.9"/><circle cx="289.2" cy="291.3" r="1.9"/><circle cx="269.5" cy="239.8" r="1.9"/><circle cx="268.7" cy="255.4" r="1.9"/><circle cx="279.8" cy="297.7" r="1.9"/><circle cx="257.3" cy="257.6" r="1.9"/><circle cx="301.9" cy="256.3" r="1.9"/><circle cx="281.4" cy="283.2" r="1.9"/><circle cx="271.8" cy="305.9" r="1.9"/><circle cx="286" cy="285.1" r="1.9"/><circle cx="261.1" cy="253.1" r="1.9"/><circle cx="271.8" cy="279.6" r="1.9"/><circle cx="261.2" cy="281.6" r="1.9"/><circle cx="294.1" cy="272.9" r="1.9"/><circle cx="299.3" cy="241.8" r="1.9"/><circle cx="283.4" cy="298.2" r="1.9"/><circle cx="260" cy="258.4" r="1.9"/><circle cx="272.1" cy="280.3" r="1.9"/><circle cx="281.2" cy="245.1" r="1.9"/><circle cx="286.5" cy="266.3" r="1.9"/><circle cx="253.2" cy="261.6" r="1.9"/><circle cx="268.6" cy="253" r="1.9"/><circle cx="288.6" cy="271" r="1.9"/><circle cx="245.3" cy="276.9" r="1.9"/><circle cx="303.5" cy="266.3" r="1.9"/><circle cx="263.8" cy="279.1" r="1.9"/><circle cx="279.5" cy="226.5" r="1.9"/><circle cx="279.8" cy="290.6" r="1.9"/><circle cx="252.6" cy="272.8" r="1.9"/><circle cx="265.4" cy="243.2" r="1.9"/><circle cx="276.2" cy="301.2" r="1.9"/><circle cx="252.7" cy="248.6" r="1.9"/><circle cx="256.9" cy="275.2" r="1.9"/><circle cx="274.6" cy="293.1" r="1.9"/><circle cx="251.5" cy="254.4" r="1.9"/><circle cx="278.7" cy="302.7" r="1.9"/><circle cx="253.3" cy="261" r="1.9"/><circle cx="296.7" cy="274.7" r="1.9"/><circle cx="294" cy="250.3" r="1.9"/><circle cx="247.8" cy="286.1" r="1.9"/><circle cx="284.7" cy="297.1" r="1.9"/><circle cx="267.7" cy="282.5" r="1.9"/><circle cx="283.4" cy="248.6" r="1.9"/><circle cx="305.5" cy="267.2" r="1.9"/><circle cx="264.1" cy="254.9" r="1.9"/><circle cx="277.1" cy="240.4" r="1.9"/><circle cx="262.9" cy="246.1" r="1.9"/></g>
+        <rect x="374" y="212" width="132" height="112" rx="8" transform="rotate(-0.3 440 268)" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <g fill="#A50ABD" stroke="none"><circle cx="447" cy="280.7" r="1.9"/><circle cx="436.2" cy="277.7" r="1.9"/><circle cx="451" cy="307.3" r="1.9"/><circle cx="436.1" cy="246.8" r="1.9"/><circle cx="423.4" cy="244.8" r="1.9"/><circle cx="486.7" cy="245.5" r="1.9"/><circle cx="473.7" cy="267.2" r="1.9"/><circle cx="453.1" cy="262.5" r="1.9"/><circle cx="418.1" cy="265.6" r="1.9"/><circle cx="412.5" cy="265.3" r="1.9"/><circle cx="468.3" cy="292.5" r="1.9"/><circle cx="454.3" cy="243.4" r="1.9"/><circle cx="420.4" cy="235" r="1.9"/><circle cx="453.9" cy="261.2" r="1.9"/><circle cx="452.8" cy="265.5" r="1.9"/><circle cx="455.9" cy="273.4" r="1.9"/><circle cx="407.8" cy="276.3" r="1.9"/><circle cx="435.4" cy="239.9" r="1.9"/><circle cx="449.4" cy="292" r="1.9"/><circle cx="473.9" cy="278.5" r="1.9"/><circle cx="441.7" cy="284.9" r="1.9"/><circle cx="443.2" cy="261.8" r="1.9"/><circle cx="441.1" cy="277.7" r="1.9"/><circle cx="456.2" cy="294.5" r="1.9"/><circle cx="419.5" cy="279.8" r="1.9"/><circle cx="452.7" cy="269.7" r="1.9"/><circle cx="444.8" cy="266.1" r="1.9"/><circle cx="408.4" cy="240.3" r="1.9"/><circle cx="421.9" cy="269.5" r="1.9"/><circle cx="451.2" cy="251.6" r="1.9"/><circle cx="419.7" cy="275.8" r="1.9"/><circle cx="431.2" cy="252.3" r="1.9"/><circle cx="468.8" cy="299.4" r="1.9"/><circle cx="436.6" cy="255.8" r="1.9"/><circle cx="427.6" cy="267.6" r="1.9"/><circle cx="432.7" cy="251.2" r="1.9"/><circle cx="402.6" cy="238.4" r="1.9"/><circle cx="408.6" cy="273.8" r="1.9"/><circle cx="445.7" cy="288.8" r="1.9"/><circle cx="442.9" cy="239.6" r="1.9"/><circle cx="466.4" cy="249" r="1.9"/><circle cx="422.2" cy="288.2" r="1.9"/><circle cx="456.4" cy="225.2" r="1.9"/><circle cx="429.1" cy="277" r="1.9"/><circle cx="475.9" cy="278.3" r="1.9"/><circle cx="443.5" cy="237" r="1.9"/><circle cx="411.3" cy="263.3" r="1.9"/><circle cx="446.2" cy="260.1" r="1.9"/><circle cx="447.1" cy="234.5" r="1.9"/><circle cx="415.8" cy="277.2" r="1.9"/><circle cx="478.2" cy="274.9" r="1.9"/><circle cx="423.4" cy="279.7" r="1.9"/><circle cx="463.8" cy="247.4" r="1.9"/><circle cx="457" cy="278.7" r="1.9"/><circle cx="437.4" cy="274.5" r="1.9"/><circle cx="449.3" cy="265.2" r="1.9"/><circle cx="470.5" cy="290.6" r="1.9"/><circle cx="413" cy="290.2" r="1.9"/><circle cx="450.1" cy="255.5" r="1.9"/><circle cx="417.6" cy="238.3" r="1.9"/><circle cx="397.4" cy="244.7" r="1.9"/><circle cx="436" cy="300" r="1.9"/><circle cx="456.2" cy="276.9" r="1.9"/><circle cx="437.3" cy="245.4" r="1.9"/><circle cx="458.5" cy="290.5" r="1.9"/><circle cx="430" cy="238.1" r="1.9"/><circle cx="441.8" cy="264.6" r="1.9"/><circle cx="450" cy="300.4" r="1.9"/><circle cx="424.9" cy="265.1" r="1.9"/><circle cx="469.4" cy="252.7" r="1.9"/><circle cx="438" cy="279.6" r="1.9"/><circle cx="440.9" cy="315.7" r="1.9"/><circle cx="457.6" cy="277.3" r="1.9"/><circle cx="427.5" cy="260.2" r="1.9"/><circle cx="432.9" cy="267.5" r="1.9"/><circle cx="426.8" cy="272.4" r="1.9"/><circle cx="454.9" cy="272.6" r="1.9"/><circle cx="478.5" cy="240.6" r="1.9"/><circle cx="455.1" cy="301.8" r="1.9"/><circle cx="437" cy="253.8" r="1.9"/><circle cx="425.5" cy="270" r="1.9"/><circle cx="452.3" cy="248.8" r="1.9"/><circle cx="442.7" cy="273.4" r="1.9"/><circle cx="423.5" cy="260" r="1.9"/><circle cx="435.6" cy="261.9" r="1.9"/><circle cx="445.2" cy="266.9" r="1.9"/><circle cx="409.8" cy="285.2" r="1.9"/><circle cx="472.1" cy="262.6" r="1.9"/><circle cx="438" cy="273" r="1.9"/><circle cx="456.4" cy="288.5" r="1.9"/><circle cx="422" cy="269.9" r="1.9"/><circle cx="423.5" cy="244.4" r="1.9"/><circle cx="449.8" cy="307" r="1.9"/><circle cx="417.7" cy="247.2" r="1.9"/><circle cx="429.1" cy="272" r="1.9"/><circle cx="435.4" cy="292.5" r="1.9"/><circle cx="421" cy="244.8" r="1.9"/><circle cx="439.5" cy="311.8" r="1.9"/><circle cx="424.1" cy="260.6" r="1.9"/><circle cx="461.7" cy="271.8" r="1.9"/><circle cx="456.6" cy="243.4" r="1.9"/><circle cx="411.6" cy="291.8" r="1.9"/><circle cx="462.7" cy="299.2" r="1.9"/><circle cx="443.2" cy="277.7" r="1.9"/><circle cx="449" cy="252.6" r="1.9"/><circle cx="475.9" cy="270.3" r="1.9"/><circle cx="437" cy="260.5" r="1.9"/><circle cx="439.2" cy="238" r="1.9"/><circle cx="430.1" cy="247" r="1.9"/></g>
+        <rect x="540" y="212" width="132" height="112" rx="8" transform="rotate(0.3 606 268)" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <g fill="#A50ABD" stroke="none"><circle cx="624.1" cy="269.7" r="1.9"/><circle cx="617.2" cy="272.2" r="1.9"/><circle cx="619.7" cy="309.4" r="1.9"/><circle cx="606.3" cy="253.9" r="1.9"/><circle cx="580.6" cy="251.8" r="1.9"/><circle cx="647" cy="250.5" r="1.9"/><circle cx="641.3" cy="272.8" r="1.9"/><circle cx="592.2" cy="262.7" r="1.9"/><circle cx="580.8" cy="254.9" r="1.9"/><circle cx="632.1" cy="297.8" r="1.9"/><circle cx="619.3" cy="248.7" r="1.9"/><circle cx="587.5" cy="233.2" r="1.9"/><circle cx="610.7" cy="267.3" r="1.9"/><circle cx="606.5" cy="269.9" r="1.9"/><circle cx="619" cy="260.5" r="1.9"/><circle cx="575.2" cy="276.2" r="1.9"/><circle cx="598.7" cy="244.2" r="1.9"/><circle cx="614.2" cy="286.5" r="1.9"/><circle cx="639.5" cy="279.4" r="1.9"/><circle cx="605.1" cy="274.6" r="1.9"/><circle cx="627.4" cy="269.5" r="1.9"/><circle cx="605.5" cy="263.1" r="1.9"/><circle cx="622.1" cy="291.5" r="1.9"/><circle cx="584.6" cy="269.3" r="1.9"/><circle cx="606.3" cy="269.3" r="1.9"/><circle cx="627.6" cy="251.4" r="1.9"/><circle cx="566.6" cy="242.4" r="1.9"/><circle cx="574.7" cy="250.8" r="1.9"/><circle cx="621.2" cy="262.2" r="1.9"/><circle cx="591.3" cy="270.4" r="1.9"/><circle cx="584.1" cy="261.7" r="1.9"/><circle cx="648.9" cy="296.9" r="1.9"/><circle cx="599.7" cy="268.5" r="1.9"/><circle cx="596.5" cy="249.9" r="1.9"/><circle cx="608.1" cy="255.8" r="1.9"/><circle cx="567.6" cy="226.2" r="1.9"/><circle cx="575.7" cy="284.9" r="1.9"/><circle cx="610" cy="281.4" r="1.9"/><circle cx="596.6" cy="238.6" r="1.9"/><circle cx="633.5" cy="253.6" r="1.9"/><circle cx="593.4" cy="286.5" r="1.9"/><circle cx="623.3" cy="220.2" r="1.9"/><circle cx="597.8" cy="263.9" r="1.9"/><circle cx="641.9" cy="282.4" r="1.9"/><circle cx="605.7" cy="239.3" r="1.9"/><circle cx="578.7" cy="268.3" r="1.9"/><circle cx="634.5" cy="249.1" r="1.9"/><circle cx="619.2" cy="235.8" r="1.9"/><circle cx="587.7" cy="282.6" r="1.9"/><circle cx="648.1" cy="288" r="1.9"/><circle cx="593.3" cy="271.8" r="1.9"/><circle cx="627.4" cy="248.9" r="1.9"/><circle cx="617.6" cy="270.7" r="1.9"/><circle cx="587.6" cy="264.2" r="1.9"/><circle cx="600.7" cy="258.8" r="1.9"/><circle cx="648.7" cy="283.6" r="1.9"/><circle cx="582.7" cy="295.8" r="1.9"/><circle cx="615.6" cy="267" r="1.9"/><circle cx="567.8" cy="241.6" r="1.9"/><circle cx="559.2" cy="237.6" r="1.9"/><circle cx="603" cy="297.7" r="1.9"/><circle cx="618.8" cy="266.3" r="1.9"/><circle cx="607.2" cy="252.6" r="1.9"/><circle cx="626.1" cy="284.7" r="1.9"/><circle cx="589.1" cy="241.1" r="1.9"/><circle cx="618.8" cy="280.2" r="1.9"/><circle cx="620.9" cy="298.5" r="1.9"/><circle cx="596.4" cy="277.9" r="1.9"/><circle cx="632" cy="249.8" r="1.9"/><circle cx="589.1" cy="271.4" r="1.9"/><circle cx="629.2" cy="262.8" r="1.9"/><circle cx="596.6" cy="273.3" r="1.9"/><circle cx="592.5" cy="248" r="1.9"/><circle cx="594.6" cy="256.7" r="1.9"/><circle cx="609.7" cy="271.2" r="1.9"/><circle cx="627.3" cy="300.9" r="1.9"/><circle cx="621.3" cy="249.1" r="1.9"/><circle cx="574" cy="253" r="1.9"/><circle cx="624.2" cy="258.5" r="1.9"/><circle cx="592.2" cy="283.9" r="1.9"/><circle cx="599.6" cy="259" r="1.9"/><circle cx="604" cy="277.5" r="1.9"/><circle cx="594.8" cy="260.6" r="1.9"/><circle cx="579.3" cy="295.1" r="1.9"/><circle cx="636.2" cy="257.6" r="1.9"/><circle cx="617.6" cy="262.3" r="1.9"/><circle cx="636.3" cy="281.1" r="1.9"/><circle cx="597" cy="264.8" r="1.9"/><circle cx="579.8" cy="250.9" r="1.9"/><circle cx="626.3" cy="308.8" r="1.9"/><circle cx="586.4" cy="248.9" r="1.9"/><circle cx="607.2" cy="266" r="1.9"/><circle cx="593.9" cy="286.7" r="1.9"/><circle cx="596.4" cy="233.7" r="1.9"/><circle cx="597.2" cy="318" r="1.9"/><circle cx="600.9" cy="261.4" r="1.9"/><circle cx="621.9" cy="266.2" r="1.9"/><circle cx="613.8" cy="237" r="1.9"/><circle cx="579.6" cy="296.3" r="1.9"/><circle cx="643.6" cy="296.4" r="1.9"/><circle cx="623.9" cy="267.9" r="1.9"/><circle cx="612.7" cy="262.2" r="1.9"/><circle cx="642.1" cy="274.9" r="1.9"/><circle cx="614.7" cy="271" r="1.9"/><circle cx="599.1" cy="240" r="1.9"/><circle cx="600" cy="252.6" r="1.9"/></g>
+        <rect x="706" y="212" width="132" height="112" rx="8" transform="rotate(-0.3 772 268)" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <g fill="#A50ABD" stroke="none"><circle cx="796.4" cy="259.4" r="1.9"/><circle cx="794.5" cy="266.4" r="1.9"/><circle cx="785.2" cy="302.6" r="1.9"/><circle cx="776" cy="263.2" r="1.9"/><circle cx="743.9" cy="261.5" r="1.9"/><circle cx="811.1" cy="239" r="1.9"/><circle cx="819.9" cy="281.2" r="1.9"/><circle cx="768.4" cy="261.2" r="1.9"/><circle cx="754.1" cy="248.3" r="1.9"/><circle cx="790.6" cy="296.4" r="1.9"/><circle cx="781.6" cy="257.6" r="1.9"/><circle cx="758.4" cy="238.9" r="1.9"/><circle cx="767.4" cy="272.9" r="1.9"/><circle cx="761.2" cy="273.5" r="1.9"/><circle cx="779.6" cy="250.4" r="1.9"/><circle cx="749" cy="274.3" r="1.9"/><circle cx="763.8" cy="253.1" r="1.9"/><circle cx="777.4" cy="277.7" r="1.9"/><circle cx="798.2" cy="277.9" r="1.9"/><circle cx="768.9" cy="264" r="1.9"/><circle cx="805.4" cy="276.1" r="1.9"/><circle cx="770.2" cy="250.9" r="1.9"/><circle cx="784.6" cy="283.8" r="1.9"/><circle cx="754.3" cy="259.5" r="1.9"/><circle cx="761.1" cy="268.6" r="1.9"/><circle cx="804.2" cy="241.7" r="1.9"/><circle cx="733.8" cy="249.6" r="1.9"/><circle cx="735.3" cy="237.5" r="1.9"/><circle cx="787.7" cy="273.1" r="1.9"/><circle cx="765.4" cy="265.1" r="1.9"/><circle cx="742.9" cy="271.5" r="1.9"/><circle cx="818.5" cy="288.6" r="1.9"/><circle cx="764.4" cy="280" r="1.9"/><circle cx="767.1" cy="237.8" r="1.9"/><circle cx="782.2" cy="262.6" r="1.9"/><circle cx="740.8" cy="224.1" r="1.9"/><circle cx="749" cy="291.4" r="1.9"/><circle cx="773.6" cy="271.9" r="1.9"/><circle cx="753.5" cy="243.9" r="1.9"/><circle cx="794.8" cy="260.7" r="1.9"/><circle cx="766.7" cy="281" r="1.9"/><circle cx="786.5" cy="225.7" r="1.9"/><circle cx="767.9" cy="252.8" r="1.9"/><circle cx="800.3" cy="283.1" r="1.9"/><circle cx="768.4" cy="247.5" r="1.9"/><circle cx="751.8" cy="272.8" r="1.9"/><circle cx="814.6" cy="243.1" r="1.9"/><circle cx="787.9" cy="243.8" r="1.9"/><circle cx="762.8" cy="284.3" r="1.9"/><circle cx="808.8" cy="295.6" r="1.9"/><circle cx="765.4" cy="263.9" r="1.9"/><circle cx="786.8" cy="254.3" r="1.9"/><circle cx="776.3" cy="262.8" r="1.9"/><circle cx="743.2" cy="255.6" r="1.9"/><circle cx="754.6" cy="254.9" r="1.9"/><circle cx="816.8" cy="274" r="1.9"/><circle cx="756.9" cy="295" r="1.9"/><circle cx="779.1" cy="277.5" r="1.9"/><circle cx="727.5" cy="250.1" r="1.9"/><circle cx="731.1" cy="237.6" r="1.9"/><circle cx="770.6" cy="289.5" r="1.9"/><circle cx="779.1" cy="257.1" r="1.9"/><circle cx="776.5" cy="262.4" r="1.9"/><circle cx="789.3" cy="276" r="1.9"/><circle cx="752.4" cy="249.5" r="1.9"/><circle cx="792.1" cy="291.7" r="1.9"/><circle cx="788.2" cy="290.3" r="1.9"/><circle cx="769.3" cy="287.3" r="1.9"/><circle cx="789.6" cy="251.1" r="1.9"/><circle cx="745.2" cy="263.4" r="1.9"/><circle cx="780.9" cy="316.9" r="1.9"/><circle cx="795.4" cy="250.8" r="1.9"/><circle cx="767.4" cy="284" r="1.9"/><circle cx="755.5" cy="234.6" r="1.9"/><circle cx="764.7" cy="244.9" r="1.9"/><circle cx="764.8" cy="269.3" r="1.9"/><circle cx="794.4" cy="293.2" r="1.9"/><circle cx="800.6" cy="248.8" r="1.9"/><circle cx="731" cy="240.8" r="1.9"/><circle cx="791.7" cy="269.3" r="1.9"/><circle cx="746.3" cy="290" r="1.9"/><circle cx="776.1" cy="260" r="1.9"/><circle cx="772.6" cy="289.6" r="1.9"/><circle cx="748.4" cy="256.4" r="1.9"/><circle cx="754.1" cy="298.4" r="1.9"/><circle cx="794.1" cy="255.3" r="1.9"/><circle cx="793.5" cy="253.8" r="1.9"/><circle cx="808.6" cy="271.6" r="1.9"/><circle cx="773" cy="260.9" r="1.9"/><circle cx="742.7" cy="260.3" r="1.9"/><circle cx="797.4" cy="301.8" r="1.9"/><circle cx="759" cy="254.6" r="1.9"/><circle cx="783.9" cy="261" r="1.9"/><circle cx="755.7" cy="277.6" r="1.9"/><circle cx="772.8" cy="230.8" r="1.9"/><circle cx="757.6" cy="313" r="1.9"/><circle cx="777.8" cy="263.5" r="1.9"/><circle cx="779.3" cy="261.6" r="1.9"/><circle cx="770.2" cy="237.7" r="1.9"/><circle cx="753" cy="294.5" r="1.9"/><circle cx="815.2" cy="287.9" r="1.9"/><circle cx="799.4" cy="259.1" r="1.9"/><circle cx="775.2" cy="272.1" r="1.9"/><circle cx="800.6" cy="277.6" r="1.9"/><circle cx="789.4" cy="279.9" r="1.9"/><circle cx="761.1" cy="247.7" r="1.9"/><circle cx="770.7" cy="260.9" r="1.9"/></g>
+        </g>
+        <text class="s1bH" x="40" y="28">HOW MUCH PICTURE, HOW MUCH NOISE</text>
+        <text class="s1bS" x="82" y="58" text-anchor="end">1</text>
+        <text class="s1bS" x="82" y="180" text-anchor="end">0</text>
+        <text class="s1bA" x="560" y="150">picture kept</text>
+        <text class="s1bB" x="560" y="78">noise mixed in</text>
+        <text class="s1bS" x="90" y="194" text-anchor="middle">0</text>
+        <text class="s1bS" x="164" y="194" text-anchor="middle">10</text>
+        <text class="s1bS" x="238" y="194" text-anchor="middle">20</text>
+        <text class="s1bS" x="386" y="194" text-anchor="middle">40</text>
+        <text class="s1bS" x="830" y="194" text-anchor="middle">100</text>
+        <text class="s1bS" x="620" y="194">noise level</text>
+        <text class="s1bL" x="108" y="344" text-anchor="middle">level 0</text>
+        <text class="s1bS" x="108" y="361" text-anchor="middle">judge right: 91%</text>
+        <text class="s1bL" x="274" y="344" text-anchor="middle">level 10</text>
+        <text class="s1bS" x="274" y="361" text-anchor="middle">judge right: 42%</text>
+        <text class="s1bL" x="440" y="344" text-anchor="middle">level 20</text>
+        <text class="s1bS" x="440" y="361" text-anchor="middle">judge right: 33%</text>
+        <text class="s1bL" x="606" y="344" text-anchor="middle">level 40</text>
+        <text class="s1bS" x="606" y="361" text-anchor="middle">judge right: 26%</text>
+        <text class="s1bL" x="772" y="344" text-anchor="middle">level 100</text>
+        <text class="s1bS" x="772" y="361" text-anchor="middle">judge right: 24%</text>
+        <text class="s1bN" x="40" y="386">The judge knows all four shapes and the exact noise level. With four shapes, 25% is a blind guess.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the picture fades as the noise grows, and the middle levels are where the shape is lost</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Where does the shape actually disappear?<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The eye and the numbers disagree. By eye, the ring is still there at level 20. Dot by dot it is nearly gone: a judge who knows all four shapes and the exact noise level names the right shape for 91% of dots at level 0, 42% at level 10 and 33% at level 20. At 25% it would be a blind guess.</p>
+        <p>You see the ring because you look at hundreds of dots together. One dot carries very little, so a little noise hides it. A photo has hundreds of thousands of pixels backing each other up, so it survives far more noise.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Linear, cosine, and why picture size matters<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The original recipe of Ho, Jain and Abbeel (2020) uses 1,000 levels. The noise added per level climbs in a straight line from 0.0001 to 0.02. The dots here use the same recipe squeezed into 100 levels, so every number is ten times larger: 0.001 to 0.2.</p>
+        <p>Nichol and Dhariwal (2021) found that this line destroys small pictures too early. For 64 x 64 and 32 x 32 images the last part was already pure noise and added little: skipping up to 20% of the way back hardly hurt. Their cosine schedule adds noise more slowly. The lesson is general. A schedule is a choice, and it should fit the picture.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers why anyone would do this</span>
+      <h2>A question with a free answer</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">Destroying pictures is easy. Making them is hard. The clever part is what falls out in between: every time you noise a picture, you know exactly what you added. That is a question and its answer, made for free.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three training questions made from three clean dots at levels 10, 40 and 80. In each, a clean dot, a random push and a level are mixed into a noisy dot. The network is shown only the noisy dot and the level, and the random push is kept back as the answer.">
+        <defs>
+          <filter id="s1cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="23" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s1cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#A50ABD" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s1cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#221424" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s1cH { font: 800 12px Inter, sans-serif; fill: #221424; }
+          .s1cL { font: 600 12px Inter, sans-serif; fill: #221424; }
+          .s1cB { font: 800 11px Inter, sans-serif; fill: #635B08; }
+          .s1cA { font: 700 11px Inter, sans-serif; fill: #A50ABD; }
+          .s1cN { font: 400 12px Inter, sans-serif; fill: #654F69; }
+        </style>
+        <g filter="url(#s1cSk)" fill="none" stroke="#221424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="50" y="70" width="140" height="54" rx="8" transform="rotate(-0.4 120 97)" fill="#FFFFFF"/>
+        <rect x="226" y="70" width="140" height="54" rx="8" transform="rotate(0.4 296 97)" fill="url(#s1cHc)"/>
+        <rect x="406" y="70" width="70" height="54" rx="8" transform="rotate(-0.4 441 97)" fill="#FBF0FC" stroke="#A50ABD"/>
+        <rect x="512" y="70" width="156" height="54" rx="8" transform="rotate(-0.4 590 97)" fill="#FFFFFF" stroke="#A50ABD"/>
+        <rect x="698" y="70" width="142" height="54" rx="8" transform="rotate(0.4 769 97)" fill="#ECE48D" stroke="#635B08"/>
+        <path d="M480 97H506" marker-end="url(#s1cAr)"/>
+        <rect x="242" y="84" width="108" height="26" rx="8" fill="#FFFFFF" stroke="none"/>
+        <rect x="50" y="144" width="140" height="54" rx="8" transform="rotate(0.3 120 171)" fill="#FFFFFF"/>
+        <rect x="226" y="144" width="140" height="54" rx="8" transform="rotate(-0.3 296 171)" fill="url(#s1cHc)"/>
+        <rect x="406" y="144" width="70" height="54" rx="8" transform="rotate(0.3 441 171)" fill="#FBF0FC" stroke="#A50ABD"/>
+        <rect x="512" y="144" width="156" height="54" rx="8" transform="rotate(0.3 590 171)" fill="#FFFFFF" stroke="#A50ABD"/>
+        <rect x="698" y="144" width="142" height="54" rx="8" transform="rotate(-0.3 769 171)" fill="#ECE48D" stroke="#635B08"/>
+        <path d="M480 171H506" marker-end="url(#s1cAr)"/>
+        <rect x="242" y="158" width="108" height="26" rx="8" fill="#FFFFFF" stroke="none"/>
+        <rect x="50" y="218" width="140" height="54" rx="8" transform="rotate(-0.2 120 245)" fill="#FFFFFF"/>
+        <rect x="226" y="218" width="140" height="54" rx="8" transform="rotate(0.2 296 245)" fill="url(#s1cHc)"/>
+        <rect x="406" y="218" width="70" height="54" rx="8" transform="rotate(-0.2 441 245)" fill="#FBF0FC" stroke="#A50ABD"/>
+        <rect x="512" y="218" width="156" height="54" rx="8" transform="rotate(-0.2 590 245)" fill="#FFFFFF" stroke="#A50ABD"/>
+        <rect x="698" y="218" width="142" height="54" rx="8" transform="rotate(0.2 769 245)" fill="#ECE48D" stroke="#635B08"/>
+        <path d="M480 245H506" marker-end="url(#s1cAr)"/>
+        <rect x="242" y="232" width="108" height="26" rx="8" fill="#FFFFFF" stroke="none"/>
+        </g>
+        <text class="s1cH" x="40" y="28">THREE QUESTIONS, THREE FREE ANSWERS</text>
+        <text class="s1cA" x="60" y="56">CLEAN DOT</text>
+        <text class="s1cA" x="236" y="56">RANDOM PUSH</text>
+        <text class="s1cA" x="420" y="56">LEVEL</text>
+        <text class="s1cA" x="520" y="56">THE QUESTION (SHOWN)</text>
+        <text class="s1cB" x="706" y="56">THE ANSWER (KEPT BACK)</text>
+        <text class="s1cL" x="66" y="101">-1.04, -0.65</text>
+        <text class="s1cL" x="296" y="101" text-anchor="middle">1.13, 0.08</text>
+        <text class="s1cL" x="441" y="101" text-anchor="middle">10</text>
+        <text class="s1cL" x="528" y="101">-0.63, -0.59</text>
+        <text class="s1cL" x="714" y="101">1.13, 0.08</text>
+        <text class="s1cH" x="208" y="102" text-anchor="middle">+</text>
+        <text class="s1cH" x="386" y="102" text-anchor="middle">at</text>
+        <text class="s1cL" x="66" y="175">0.21, -1.18</text>
+        <text class="s1cL" x="296" y="175" text-anchor="middle">0.66, -1.73</text>
+        <text class="s1cL" x="441" y="175" text-anchor="middle">40</text>
+        <text class="s1cL" x="528" y="175">0.68, -2.07</text>
+        <text class="s1cL" x="714" y="175">0.66, -1.73</text>
+        <text class="s1cH" x="208" y="176" text-anchor="middle">+</text>
+        <text class="s1cH" x="386" y="176" text-anchor="middle">at</text>
+        <text class="s1cL" x="66" y="249">-0.38, 1.13</text>
+        <text class="s1cL" x="296" y="249" text-anchor="middle">0.20, 0.23</text>
+        <text class="s1cL" x="441" y="249" text-anchor="middle">80</text>
+        <text class="s1cL" x="528" y="249">0.19, 0.27</text>
+        <text class="s1cL" x="714" y="249">0.20, 0.23</text>
+        <text class="s1cH" x="208" y="250" text-anchor="middle">+</text>
+        <text class="s1cH" x="386" y="250" text-anchor="middle">at</text>
+        <text class="s1cN" x="40" y="312">Nobody labels anything. One clean picture gives as many questions as you have random numbers.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - noising makes the question and the answer in one go</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The whole plan in three sentences<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Take a clean picture, pick a level, add a known amount of noise. Show a network the result and ask: what noise was added? A network that can answer that at every level can start from pure noise and take it away a bit at a time, until a picture is left.</p>
+        <p>Session 2 trains that network. Session 3 does the walk back.</p>
+      </div>
+    </details>
+
+    <div class="callout tip">
+      <p><strong>A cloud here means many pictures.</strong> Each dot is one complete "picture" of two numbers. The cloud shows 400 of them at once. So a filled-in ring means the model can make many different results, and a ring with holes means some results never come out. That becomes the main measurement in session 4.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along · ring, square, triangle, wave</span>
+      <h2>Wreck four shapes, and say when they are gone</h2>
+      <span class="tag demo">★ 22 min · on the page</span>
+    </div>
+    <p class="lede">The left panel holds 400 dots. The right panel holds the same shape as a tiny picture of 256 pixels. Both get noise from the same recipe. Move the slider and decide for yourself when the shape is gone.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 318" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A four by four patch of pixels from the edge of the ring. Each clean pixel times 0.438 plus a random number times 0.899 gives the noisy pixel at level 40.">
+        <defs>
+          <filter id="s1dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="29" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s1dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#A50ABD" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s1dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#221424" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s1dH { font: 800 12px Inter, sans-serif; fill: #221424; }
+          .s1dB { font: 800 11px Inter, sans-serif; fill: #635B08; }
+          .s1dV { font: 800 18px Inter, sans-serif; fill: #5D066B; }
+          .s1dA { font: 700 11px Inter, sans-serif; fill: #A50ABD; }
+          .s1dN { font: 400 12px Inter, sans-serif; fill: #654F69; }
+          .s1dM { font: 600 11.5px Inter, sans-serif; fill: #221424; }
+        </style>
+        <g filter="url(#s1dSk)" fill="none" stroke="#221424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="50" y="74" width="50" height="44" fill="#FBF0FC" stroke="#D6C5D8"/>
+        <rect x="102" y="74" width="50" height="44" fill="#FBF0FC" stroke="#D6C5D8"/>
+        <rect x="154" y="74" width="50" height="44" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <rect x="206" y="74" width="50" height="44" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <rect x="50" y="120" width="50" height="44" fill="#E7B3EF" stroke="#D6C5D8"/>
+        <rect x="102" y="120" width="50" height="44" fill="#E7B3EF" stroke="#D6C5D8"/>
+        <rect x="154" y="120" width="50" height="44" fill="#E7B3EF" stroke="#D6C5D8"/>
+        <rect x="206" y="120" width="50" height="44" fill="#FBF0FC" stroke="#D6C5D8"/>
+        <rect x="50" y="166" width="50" height="44" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <rect x="102" y="166" width="50" height="44" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <rect x="154" y="166" width="50" height="44" fill="#E7B3EF" stroke="#D6C5D8"/>
+        <rect x="206" y="166" width="50" height="44" fill="#E7B3EF" stroke="#D6C5D8"/>
+        <rect x="50" y="212" width="50" height="44" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <rect x="102" y="212" width="50" height="44" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <rect x="154" y="212" width="50" height="44" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <rect x="206" y="212" width="50" height="44" fill="#E7B3EF" stroke="#D6C5D8"/>
+        <rect x="336" y="74" width="50" height="44" fill="#FCFBEB" stroke="#D6C5D8"/>
+        <rect x="388" y="74" width="50" height="44" fill="#FCFBEB" stroke="#D6C5D8"/>
+        <rect x="440" y="74" width="50" height="44" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <rect x="492" y="74" width="50" height="44" fill="#ECE48D" stroke="#D6C5D8"/>
+        <rect x="336" y="120" width="50" height="44" fill="#FCFBEB" stroke="#D6C5D8"/>
+        <rect x="388" y="120" width="50" height="44" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <rect x="440" y="120" width="50" height="44" fill="#ECE48D" stroke="#D6C5D8"/>
+        <rect x="492" y="120" width="50" height="44" fill="#FCFBEB" stroke="#D6C5D8"/>
+        <rect x="336" y="166" width="50" height="44" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <rect x="388" y="166" width="50" height="44" fill="#ECE48D" stroke="#D6C5D8"/>
+        <rect x="440" y="166" width="50" height="44" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <rect x="492" y="166" width="50" height="44" fill="#ECE48D" stroke="#D6C5D8"/>
+        <rect x="336" y="212" width="50" height="44" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <rect x="388" y="212" width="50" height="44" fill="#FCFBEB" stroke="#D6C5D8"/>
+        <rect x="440" y="212" width="50" height="44" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <rect x="492" y="212" width="50" height="44" fill="#ECE48D" stroke="#D6C5D8"/>
+        <rect x="622" y="74" width="50" height="44" fill="#E7B3EF" stroke="#D6C5D8"/>
+        <rect x="674" y="74" width="50" height="44" fill="#FBF0FC" stroke="#D6C5D8"/>
+        <rect x="726" y="74" width="50" height="44" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <rect x="778" y="74" width="50" height="44" fill="#FBF0FC" stroke="#D6C5D8"/>
+        <rect x="622" y="120" width="50" height="44" fill="#FBF0FC" stroke="#D6C5D8"/>
+        <rect x="674" y="120" width="50" height="44" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <rect x="726" y="120" width="50" height="44" fill="#E7B3EF" stroke="#D6C5D8"/>
+        <rect x="778" y="120" width="50" height="44" fill="#FBF0FC" stroke="#D6C5D8"/>
+        <rect x="622" y="166" width="50" height="44" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <rect x="674" y="166" width="50" height="44" fill="#E7B3EF" stroke="#D6C5D8"/>
+        <rect x="726" y="166" width="50" height="44" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <rect x="778" y="166" width="50" height="44" fill="#E7B3EF" stroke="#D6C5D8"/>
+        <rect x="622" y="212" width="50" height="44" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <rect x="674" y="212" width="50" height="44" fill="#FBF0FC" stroke="#D6C5D8"/>
+        <rect x="726" y="212" width="50" height="44" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <rect x="778" y="212" width="50" height="44" fill="#E7B3EF" stroke="#D6C5D8"/>
+        </g>
+        <text class="s1dH" x="40" y="28">SIXTEEN PIXELS FROM THE EDGE OF A RING, NOISE LEVEL 40</text>
+        <text class="s1dA" x="50" y="62">CLEAN PIXEL  x 0.438</text>
+        <text class="s1dM" x="75" y="101" text-anchor="middle">-0.10</text>
+        <text class="s1dM" x="127" y="101" text-anchor="middle">-0.50</text>
+        <text class="s1dM" x="179" y="101" text-anchor="middle">-1.00</text>
+        <text class="s1dM" x="231" y="101" text-anchor="middle">-1.00</text>
+        <text class="s1dM" x="75" y="147" text-anchor="middle">0.93</text>
+        <text class="s1dM" x="127" y="147" text-anchor="middle">1.00</text>
+        <text class="s1dM" x="179" y="147" text-anchor="middle">0.75</text>
+        <text class="s1dM" x="231" y="147" text-anchor="middle">-0.50</text>
+        <text class="s1dM" x="75" y="193" text-anchor="middle">-1.00</text>
+        <text class="s1dM" x="127" y="193" text-anchor="middle">-0.71</text>
+        <text class="s1dM" x="179" y="193" text-anchor="middle">0.41</text>
+        <text class="s1dM" x="231" y="193" text-anchor="middle">1.00</text>
+        <text class="s1dM" x="75" y="239" text-anchor="middle">-1.00</text>
+        <text class="s1dM" x="127" y="239" text-anchor="middle">-1.00</text>
+        <text class="s1dM" x="179" y="239" text-anchor="middle">-1.00</text>
+        <text class="s1dM" x="231" y="239" text-anchor="middle">0.41</text>
+        <text class="s1dB" x="336" y="62">RANDOM NUMBER  x 0.899</text>
+        <text class="s1dM" x="361" y="101" text-anchor="middle">0.40</text>
+        <text class="s1dM" x="413" y="101" text-anchor="middle">0.24</text>
+        <text class="s1dM" x="465" y="101" text-anchor="middle">-0.60</text>
+        <text class="s1dM" x="517" y="101" text-anchor="middle">0.68</text>
+        <text class="s1dM" x="361" y="147" text-anchor="middle">-0.36</text>
+        <text class="s1dM" x="413" y="147" text-anchor="middle">-1.32</text>
+        <text class="s1dM" x="465" y="147" text-anchor="middle">0.75</text>
+        <text class="s1dM" x="517" y="147" text-anchor="middle">-0.10</text>
+        <text class="s1dM" x="361" y="193" text-anchor="middle">-0.96</text>
+        <text class="s1dM" x="413" y="193" text-anchor="middle">0.99</text>
+        <text class="s1dM" x="465" y="193" text-anchor="middle">-1.92</text>
+        <text class="s1dM" x="517" y="193" text-anchor="middle">0.75</text>
+        <text class="s1dM" x="361" y="239" text-anchor="middle">-0.75</text>
+        <text class="s1dM" x="413" y="239" text-anchor="middle">0.22</text>
+        <text class="s1dM" x="465" y="239" text-anchor="middle">-0.67</text>
+        <text class="s1dM" x="517" y="239" text-anchor="middle">1.04</text>
+        <text class="s1dA" x="622" y="62">NOISY PIXEL</text>
+        <text class="s1dM" x="647" y="101" text-anchor="middle">0.31</text>
+        <text class="s1dM" x="699" y="101" text-anchor="middle">0.00</text>
+        <text class="s1dM" x="751" y="101" text-anchor="middle">-0.98</text>
+        <text class="s1dM" x="803" y="101" text-anchor="middle">0.18</text>
+        <text class="s1dM" x="647" y="147" text-anchor="middle">0.08</text>
+        <text class="s1dM" x="699" y="147" text-anchor="middle">-0.75</text>
+        <text class="s1dM" x="751" y="147" text-anchor="middle">1.01</text>
+        <text class="s1dM" x="803" y="147" text-anchor="middle">-0.31</text>
+        <text class="s1dM" x="647" y="193" text-anchor="middle">-1.30</text>
+        <text class="s1dM" x="699" y="193" text-anchor="middle">0.58</text>
+        <text class="s1dM" x="751" y="193" text-anchor="middle">-1.55</text>
+        <text class="s1dM" x="803" y="193" text-anchor="middle">1.11</text>
+        <text class="s1dM" x="647" y="239" text-anchor="middle">-1.12</text>
+        <text class="s1dM" x="699" y="239" text-anchor="middle">-0.24</text>
+        <text class="s1dM" x="751" y="239" text-anchor="middle">-1.04</text>
+        <text class="s1dM" x="803" y="239" text-anchor="middle">1.12</text>
+        <text class="s1dV" x="292" y="172">+</text>
+        <text class="s1dV" x="578" y="172">=</text>
+        <text class="s1dN" x="40" y="290">A colour photo of 512 by 512 pixels does this 786,432 times, once for each colour of each pixel.</text>
+        <text class="s1dN" x="40" y="309">White is -1 and full ink is 1.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the same sum as the dots, once for every pixel</figcaption>
+    </figure>
+
+    <div id="dfm-forward"></div>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Find your own vanishing point.</strong> Go through levels 0, 20, 40, 60 and 100 with the ring. Write down the last level where you can still name the shape on the left, and the last level where you can on the right.</p>
+      </div>
+      <div class="step">
+        <p><strong>Read the two multipliers.</strong> At level 20 the page shows 0.816 and 0.578. At level 40 it shows 0.438 and 0.899. The two are about equal at level 26, and after that the noise is ahead.</p>
+        <div class="prompt-box good"><span class="label">★ Step 1 · what the page prints for the ring</span><span class="dfm-pre">level   picture kept   noise mixed in   judge names the shape
+0          1.000          0.000               91%
+10         0.951          0.310               42%
+20         0.816          0.578               33%
+40         0.438          0.899               26%
+60         0.152          0.988               25%
+100        0.005          1.000               24%</span></div>
+      </div>
+      <div class="step">
+        <p><strong>Check one dot by hand.</strong> Stay at level 20 and read the panel called <em>Dot 1, by hand</em>. Do the two sums on paper: 0.816 x -0.437 + 0.578 x 1.221. Small differences in the last digit come from rounding.</p>
+      </div>
+      <div class="step">
+        <p><strong>Do it in Python.</strong> A short script: no model, no downloads beyond numpy.</p>
+        <div class="prompt-box good"><span class="label">★ Step 2 · noise.py, with its real output</span><span class="dfm-pre">import numpy as np
+rng = np.random.default_rng(1)
+
+beta = np.linspace(0.001, 0.2, 100)          # how much noise each level adds
+kept = np.cumprod(1 - beta)                  # what is left of the picture, squared
+
+angle = rng.uniform(0, 2 * np.pi, 400)
+clean = 1.2 * np.c_[np.cos(angle), np.sin(angle)]    # a ring made of 400 dots
+noise = rng.standard_normal((400, 2))
+
+for level in (0, 10, 20, 40, 100):
+    a = 1.0 if level == 0 else np.sqrt(kept[level - 1])
+    noisy = a * clean + np.sqrt(1 - a ** 2) * noise
+    radius = np.hypot(*noisy.T)
+    print(level, "picture", round(a, 3), "noise", round(np.sqrt(1 - a ** 2), 3),
+          "distance from middle", round(radius.mean(), 2), "+/-", round(radius.std(), 2))
+
+# 0 picture 1.0 noise 0.0 distance from middle 1.2 +/- 0.0
+# 10 picture 0.951 noise 0.31 distance from middle 1.19 +/- 0.32
+# 20 picture 0.816 noise 0.578 distance from middle 1.2 +/- 0.52
+# 40 picture 0.438 noise 0.899 distance from middle 1.28 +/- 0.63
+# 100 picture 0.005 noise 1.0 distance from middle 1.3 +/- 0.66</span></div>
+      </div>
+      <div class="step">
+        <p><strong>Start your dial sheet.</strong> One page that says what each control of an image model really does. Tonight's line is the first.</p>
+        <div class="prompt-box good"><span class="label">★ Step 3 · dial sheet, line 1</span><span class="dfm-pre dfm-say">NOISE LEVEL
+what it is:      how much of the picture is replaced by random numbers
+low end:         almost clean, only fine detail is hidden
+middle:          the shape is being lost (levels 10 to 40 for these dots)
+high end:        plain noise, the same for every picture
+where you meet it: "strength" when you start from your own image</span></div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <p><strong>That last line is worth a second look.</strong> The SDEdit paper (Meng and colleagues, 2021) starts from your own image, adds noise up to a chosen level and walks back from there. More noise gives a more realistic result that is less faithful to what you drew. Many tools offer something like it under names such as strength. Check your tool's own help page for what its number means.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 2</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Repeat the slider test with the wave</strong> and the triangle. Which shape stays readable longest, and why?</li>
+      <li><strong>Do dot 1 by hand at level 40.</strong> Compare with the page.</li>
+      <li><strong>Change the recipe in Python.</strong> Make the last value 0.02 instead of 0.2. What is left of the picture at level 100, and why would that be a problem for a walk that starts from pure noise?</li>
+      <li><strong>Open an image tool you use</strong> and look for a strength or variation setting. Write down what its help page says it does.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 1 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · At noise level 20 the picture multiplier is 0.816. What happens to a dot at that level?</p>
+      <button class="qopt" type="button">A · It is deleted 18.4% of the time</button>
+      <button class="qopt" type="button">B · It moves 0.816 to the right</button>
+      <button class="qopt" type="button">C · Its two numbers are multiplied by 0.816, then a random amount is added to each</button>
+      <button class="qopt" type="button">D · It is swapped with another dot</button>
+      <p class="qwhy">Shrink, then push. The same two steps are applied to every number in the picture.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · Why does the picture shrink while the noise grows?</p>
+      <button class="qopt" type="button">A · So the overall size stays steady and every picture ends as the same kind of noise</button>
+      <button class="qopt" type="button">B · To save memory</button>
+      <button class="qopt" type="button">C · Because smaller pictures are easier to see</button>
+      <button class="qopt" type="button">D · It is a mistake that nobody fixed</button>
+      <p class="qwhy">The squares of the two multipliers add up to 1. That gives the walk back one known starting point.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">3 · What makes noising useful for training?</p>
+      <button class="qopt" type="button">A · It makes files smaller</button>
+      <button class="qopt" type="button">B · You know exactly what noise you added, so each noisy picture comes with its own answer</button>
+      <button class="qopt" type="button">C · It removes copyrighted pictures</button>
+      <button class="qopt" type="button">D · It teaches the network the names of shapes</button>
+      <p class="qwhy">Question and answer are made in the same step, with no human labels.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The idea: destroy structure slowly, then learn to restore it</span><span class="note"><a href="https://arxiv.org/abs/1503.03585">Sohl-Dickstein et al., Deep Unsupervised Learning using Nonequilibrium Thermodynamics (2015) ↗</a>. Read: the abstract and the caption of Figure 1 only</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The mixing sum, 1,000 levels, 0.0001 to 0.02</span><span class="note"><a href="https://arxiv.org/abs/2006.11239">Ho, Jain and Abbeel, Denoising Diffusion Probabilistic Models (2020) ↗</a>. Read in part: sections 2, 3.4 and 4</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The schedule should fit the picture size</span><span class="note"><a href="https://arxiv.org/abs/2102.09672">Nichol and Dhariwal, Improved Denoising Diffusion Probabilistic Models (2021) ↗</a>. Read in part: section 3.2</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Every multiplier, dot and judge score</span><span class="note">Computed in your browser and matched by a separate Python program</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The four shapes</span><span class="note">Constructed for teaching</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Starting from your own image: more noise, less faithful</span><span class="note"><a href="https://arxiv.org/abs/2108.01073">Meng et al., SDEdit (2021) ↗</a>. Read: the abstract and the passage on Figure 3</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">What "strength" does in a given tool</span><span class="note">Not checked tool by tool. For using the tools, see <a href="https://phoebefu6.github.io/learn-ai-illustration-with-phoebe/">AI Illustration ↗</a></span></div>
+    </div>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 1 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>The sum</b><span>Noisy = picture multiplier x clean + noise multiplier x random.</span></div>
+      <div class="cheat-item"><b>Level 20</b><span>0.816 of the picture, 0.578 of noise.</span></div>
+      <div class="cheat-item"><b>The far end</b><span>At level 100 only 0.005 of the picture is left. Everything looks the same.</span></div>
+      <div class="cheat-item"><b>The schedule</b><span>The list of noise amounts. It should fit the size of the picture.</span></div>
+      <div class="cheat-item"><b>Dots and pixels</b><span>The same sum. A big picture survives more noise because many pixels agree.</span></div>
+      <div class="cheat-item"><b>Why do it</b><span>Known noise added means a free answer to learn from.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>You now have endless pairs of noisy dots and the noise that made them. Session 2 hands them to a small network of 9,986 numbers and asks it one question, over and over: what was added? Its best answer turns out to be an average, and that explains more about image models than you might expect.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 1 of 6 · learn-diffusion-models-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="../index.html">← Course home</a> &nbsp;·&nbsp; <a href="02-learning-to-undo-the-noise.html">Next: Learning to undo the noise →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/dfm-live.js?v=4"></script>
+<script src="../assets/app.js?v=4"></script>
+</body>
+</html>

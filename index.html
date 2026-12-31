@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Six sessions on how image models work: how does a picture come out of noise? Destroy a shape on purpose, train a network to undo it, walk back step by step, turn the guidance dial until it breaks, and see where images, video and the evidence stop. Free, by Phoebe Fu.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Learn Diffusion Models with Phoebe">
+<meta property="og:description" content="How does a picture come out of noise? Run a real small diffusion model in your browser, and see a 99% score hide a collapse.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-diffusion-models-with-phoebe/">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-diffusion-models-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Learn Diffusion Models with Phoebe">
+<meta name="twitter:description" content="How does a picture come out of noise? Run a real small diffusion model in your browser, and see a 99% score hide a collapse.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-diffusion-models-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Learn Diffusion Models with Phoebe</title>
+<link rel="stylesheet" href="assets/style.css?v=4">
+<style>
+
+  .stats-row { display: flex; gap: 2.4rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  .stat b { display: block; font-size: 2.1rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: .72rem; opacity: 1; text-transform: uppercase; letter-spacing: .09em; font-weight: 600; }
+
+  .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .course-card {
+    border: 1px solid var(--hairline);
+    border-top: 4px solid var(--diff, var(--indigo));
+    border-radius: var(--radius);
+    padding: 1.2rem 1.3rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    text-decoration: none;
+    color: var(--ink);
+    background: #fff;
+    transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+    position: relative;
+  }
+  .course-card:hover { border-color: var(--indigo-soft); border-top-color: var(--diff, var(--indigo)); box-shadow: 0 8px 28px rgba(var(--shadow-rgb),.16); transform: translateY(-3px); }
+  .course-card .cicon { font-size: 1.7rem; line-height: 1; }
+  .course-card .cnum { font-size: .72rem; font-weight: 700; color: var(--indigo); text-transform: uppercase; letter-spacing: .1em; }
+  .course-card h3 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; }
+  .course-card p { font-size: .85rem; color: var(--muted); flex: 1; }
+  .course-card .meta { display: flex; gap: .4rem; flex-wrap: wrap; }
+
+  .diff-legend { display: flex; gap: 1rem; margin-top: 1.6rem; font-size: .74rem; color: var(--muted); font-weight: 600; flex-wrap: wrap; }
+  .diff-legend i { display: inline-block; width: .85rem; height: .35rem; border-radius: 999px; margin-right: .35rem; vertical-align: middle; }
+
+  .paths { margin-top: 2.6rem; }
+  .paths h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .3rem; }
+  .paths .plede { color: var(--muted); font-size: .92rem; margin-bottom: .8rem; }
+  .path { display: flex; gap: .55rem; align-items: center; padding: .75rem 0; border-bottom: .5px solid var(--hairline); flex-wrap: wrap; }
+  .path:last-child { border-bottom: none; }
+  .path b { min-width: 15.5rem; font-size: .9rem; }
+  .path .pstep { background: var(--indigo-50); color: var(--indigo-deep); border-radius: 999px; padding: .16rem .68rem; font-weight: 700; font-size: .8rem; text-decoration: none; transition: all .12s ease; }
+  .path .pstep:hover { background: var(--indigo); color: #fff; }
+  .path .parr { color: var(--muted); font-weight: 700; }
+
+  .mm-section { margin-top: 1.6rem; }
+  .mm-section h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .2rem; }
+  .mm-section .mm-lede { color: var(--muted); font-size: .92rem; margin-bottom: .4rem; }
+  .mm-wrap { border: 1px solid var(--hairline); border-radius: var(--radius); background: linear-gradient(180deg,#fff,var(--indigo-50)); padding: .6rem; overflow-x: auto; }
+  .mm-svg { width: 100%; height: auto; display: block; max-width: 60rem; margin: 0 auto; min-width: 34rem; }
+  .mm-link { cursor: pointer; text-decoration: none; }
+  .mm-node rect { transition: opacity .15s ease, filter .15s ease; }
+  .mm-node text { pointer-events: none; }
+  .mm-link:hover .mm-node rect { filter: brightness(1.06); }
+  .mm-edge { transition: opacity .15s ease; }
+
+  .not-this { border: 1px solid var(--hairline); border-left: 4px solid var(--clay); border-radius: var(--radius); background: #fff; padding: 1.1rem 1.3rem; margin-top: 1.2rem; }
+  .not-this h3 { font-size: .95rem; font-weight: 800; margin-bottom: .5rem; }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn with Phoebe · AI</div>
+    <h1>Learn <span class="accent">Diffusion Models</span> with Phoebe</h1>
+    <p class="sub">Type a sentence, get a picture. In between, something starts from pure random noise and ends with an image, and most people who use it every day could not say how. Six sessions take it apart with four shapes made of dots. The model is small enough to run in your browser and real enough to fail in some of the same ways as the big ones. One question runs through all six: how does a picture come out of noise?</p>
+    <div class="stats-row">
+      <div class="stat"><b data-count="6">6</b><span>sessions</span></div>
+      <div class="stat"><b data-count="4">4</b><span>shapes made of dots</span></div>
+      <div class="stat"><b data-count="100">100</b><span>noise levels</span></div>
+      <div class="stat"><b data-count="400">400</b><span>dots in every cloud</span></div>
+      <div class="stat"><b data-count="45">45</b><span>min per session</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>The six sessions 🎨 <span style="font-size:.85rem;font-weight:600;color:var(--muted)">· from a wrecked ring to a finished dial sheet</span></h2>
+      <p class="plede">There is no company in these pages, only a <strong>ring, a square, a triangle and a wave</strong>. Each session adds one line to your <strong>dial sheet</strong>: what each control on an image tool really does, and how to tell when it is set wrong.</p>
+    </div>
+
+    <div class="course-grid">
+      <a class="course-card" href="courses/01-destroying-a-picture-on-purpose.html" style="--diff:#34D399">
+        <span class="cicon">🌫️</span>
+        <span class="cnum">Session 1 · foundations</span>
+        <h3>Destroying a picture on purpose</h3>
+        <p>One sum turns any picture into noise. Move the slider, find the level where the shape is gone, and see why wrecking pictures gives a network something to learn.</p>
+        <span class="meta"><span class="pill amber">▶ Start here</span></span>
+      </a>
+      <a class="course-card" href="courses/02-learning-to-undo-the-noise.html" style="--diff:#FBBF24">
+        <span class="cicon">🧩</span>
+        <span class="cnum">Session 2 · core</span>
+        <h3>Learning to undo the noise</h3>
+        <p>A small network guesses the noise that was added. Its best guess is an average, and part of its error can never be removed. You will see both.</p>
+        <span class="meta"><span class="pill">9,986 numbers</span></span>
+      </a>
+      <a class="course-card" href="courses/03-step-by-step-back.html" style="--diff:#FBBF24">
+        <span class="cicon">👣</span>
+        <span class="cnum">Session 3 · core</span>
+        <h3>Step by step back to an image</h3>
+        <p>One jump gives a smear, fifty small steps give a ring. Compare two ways of walking and find out what a seed really controls.</p>
+        <span class="meta"><span class="pill">same start, five step counts</span></span>
+      </a>
+      <a class="course-card" href="courses/04-steering-with-words.html" style="--diff:#FB923C">
+        <span class="cicon">🎚️</span>
+        <span class="cnum">Session 4 · bench night</span>
+        <h3>Steering with words: guidance</h3>
+        <p>The dial that makes a model obey your words. Turn it up and watch 99% label match hide a loss of nearly all variety.</p>
+        <span class="meta"><span class="pill amber">★ the bench</span></span>
+      </a>
+      <a class="course-card" href="courses/05-latents-working-small.html" style="--diff:#FB923C">
+        <span class="cicon">🗜️</span>
+        <span class="cnum">Session 5 · applied</span>
+        <h3>Latents: working small</h3>
+        <p>Real models do the whole walk in a squeezed version of the picture. Squeeze some shapes yourself and see which details never come back.</p>
+        <span class="meta"><span class="pill">48 times fewer numbers</span></span>
+      </a>
+      <a class="course-card" href="courses/06-from-image-to-video.html" style="--diff:#F87171">
+        <span class="cicon">🎞️</span>
+        <span class="cnum">Session 6 · advanced</span>
+        <h3>From image to video, and the limits</h3>
+        <p>Why a clip is not a pile of pictures, when a model hands back its training data, and what good looks do not prove. Ends with your finished dial sheet.</p>
+        <span class="meta"><span class="pill amber">📄 six-line dial sheet</span></span>
+      </a>
+    </div>
+
+    <div class="diff-legend">
+      <span><i style="background:#34D399"></i>foundations</span>
+      <span><i style="background:#FBBF24"></i>core</span>
+      <span><i style="background:#FB923C"></i>applied</span>
+      <span><i style="background:#F87171"></i>advanced</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>Your passport 🎫</h2>
+      <p class="plede">Clear all three quiz questions in a session and it gets stamped. Six stamps means you can noise a picture by hand, say what the network predicts, pick a step count, set the guidance dial without losing variety, explain what a latent throws away, and tell a good-looking clip from a correct one. Stamps live in this browser only.</p>
+    </div>
+    <div class="pp-strip"></div>
+  </section>
+
+  <section class="section">
+    <div class="not-this">
+      <h3>What this is not, so you land in the right place 🧭</h3>
+      <div style="overflow-x:auto"><table class="clean">
+        <tr><th>If your question is</th><th>Go here instead</th></tr>
+        <tr><td>How do I get a consistent style out of an image tool, and who owns the result?</td><td><a href="https://phoebefu6.github.io/learn-ai-illustration-with-phoebe/">AI Illustration ↗</a></td></tr>
+        <tr><td>Which AI tools belong in a design team's day?</td><td><a href="https://phoebefu6.github.io/learn-ai-design-with-phoebe/">AI Design ↗</a></td></tr>
+        <tr><td>How does a network learn from its errors at all?</td><td><a href="https://phoebefu6.github.io/learn-deep-learning-with-phoebe/">Deep Learning ↗</a></td></tr>
+        <tr><td>How does a system predict what happens next, so that it can plan?</td><td><a href="https://phoebefu6.github.io/learn-world-models-with-phoebe/">World Models ↗</a></td></tr>
+        <tr><td>How does a computer read a picture, rather than make one?</td><td><a href="https://phoebefu6.github.io/learn-computer-vision-with-phoebe/">Computer Vision ↗</a></td></tr>
+        <tr><td><strong>I use or approve image and video models, and I want to know what happens inside, what the dials do and where it fails.</strong></td><td><strong>you are in the right place</strong></td></tr>
+      </table></div>
+      <p style="margin-top:.7rem;font-size:.86rem;color:var(--muted)"><strong>No code needed to follow.</strong> Each session has one short Python script for those who want it. The sums use adding, multiplying and square roots.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="paths">
+      <h2>Choose your path 🗺️</h2>
+      <p class="plede">Three doors into the same habit: when a picture goes wrong, know which dial did it.</p>
+      <div class="path"><b>🧑‍💼 I approve what these tools make</b>
+        <a class="pstep" href="courses/01-destroying-a-picture-on-purpose.html">1</a><span class="parr">→</span>
+        <a class="pstep" href="courses/04-steering-with-words.html">4</a><span class="parr">→</span>
+        <a class="pstep" href="courses/06-from-image-to-video.html">6</a>
+        <span style="font-size:.82rem;color:var(--muted)">the idea, the dial that misleads, the limits</span>
+      </div>
+      <div class="path"><b>🖌️ I make images with them</b>
+        <a class="pstep" href="courses/01-destroying-a-picture-on-purpose.html">1</a><span class="parr">→</span>
+        <a class="pstep" href="courses/03-step-by-step-back.html">3</a><span class="parr">→</span>
+        <a class="pstep" href="courses/04-steering-with-words.html">4</a><span class="parr">→</span>
+        <a class="pstep" href="courses/05-latents-working-small.html">5</a>
+        <span style="font-size:.82rem;color:var(--muted)">noise, steps, guidance, lost detail</span>
+      </div>
+      <div class="path"><b>🎯 I want to understand all of it</b>
+        <a class="pstep" href="courses/01-destroying-a-picture-on-purpose.html">1</a><span class="parr">→</span>
+        <a class="pstep" href="courses/02-learning-to-undo-the-noise.html">2</a><span class="parr">→</span>
+        <a class="pstep" href="courses/03-step-by-step-back.html">3</a><span class="parr">→</span>
+        <a class="pstep" href="courses/04-steering-with-words.html">4</a><span class="parr">→</span>
+        <a class="pstep" href="courses/05-latents-working-small.html">5</a><span class="parr">→</span>
+        <a class="pstep" href="courses/06-from-image-to-video.html">6</a>
+        <span style="font-size:.82rem;color:var(--muted)">from one dot to a clip</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>What is honest here 🧾</h2>
+      <p class="plede">The model is real and very small. Here is what that does and does not tell you.</p>
+    </div>
+    <div style="overflow-x:auto"><table class="clean">
+      <tr><th>Claim</th><th>Status</th></tr>
+        <tr><td>Every cloud, percentage and distance on the widgets</td><td><strong>Really computed</strong> in your browser, and matched value by value by a separate Python program</td></tr>
+        <tr><td>The network</td><td><strong>Really trained,</strong> beforehand, on constructed dots. 9,986 numbers. It is a little imperfect and the pages say where</td></tr>
+        <tr><td>The four shapes and the measuring rules</td><td><strong>Constructed,</strong> and labelled</td></tr>
+        <tr><td>What carries over to an image tool</td><td><strong>The reasons, not the numbers.</strong> Scale 6 is too much for these dots. It says nothing about scale 6 in your tool</td></tr>
+        <tr><td>Research findings</td><td><strong>Linked,</strong> with the parts that were read named beside each one. Where only the abstract was read, it says so</td></tr>
+        <tr><td>Where guidance does its harm</td><td><strong>Open.</strong> Our dots and one published study point to different ends of the walk, and session 4 shows both</td></tr>
+    </table></div>
+  </section>
+
+  <section class="section mm-section">
+    <h2>The knowledge map 🧠</h2>
+    <p class="mm-lede">All six sessions at a glance - hover a session to spotlight its ideas, click any node to jump in.</p>
+    <div class="mm-wrap"><div id="mindmap"></div></div>
+  </section>
+
+  <footer class="pagefoot">
+    <span>learn-diffusion-models-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span>Neighbours on the shelf: <a href="https://phoebefu6.github.io/learn-ai-illustration-with-phoebe/">AI Illustration ↗</a> &nbsp;·&nbsp; <a href="https://phoebefu6.github.io/learn-deep-learning-with-phoebe/">Deep Learning ↗</a> &nbsp;·&nbsp; <a href="https://phoebefu6.github.io/learn-world-models-with-phoebe/">World Models ↗</a></span>
+  </footer>
+
+</main>
+
+<script>
+window.MINDMAP_DATA = {
+  "title": "Diffusion\nModels",
+  "centerColor": "#5D066B",
+  "sessions": [
+    {
+      "label": "Destroying a\npicture",
+      "href": "courses/01-destroying-a-picture-on-purpose.html",
+      "color": "#34D399",
+      "concepts": [
+        {
+          "label": "One dot, one sum",
+          "href": "courses/01-destroying-a-picture-on-purpose.html"
+        },
+        {
+          "label": "A hundred small levels",
+          "href": "courses/01-destroying-a-picture-on-purpose.html"
+        },
+        {
+          "label": "A free answer",
+          "href": "courses/01-destroying-a-picture-on-purpose.html"
+        }
+      ]
+    },
+    {
+      "label": "Learning to\nundo the noise",
+      "href": "courses/02-learning-to-undo-the-noise.html",
+      "color": "#FBBF24",
+      "concepts": [
+        {
+          "label": "The guessing game",
+          "href": "courses/02-learning-to-undo-the-noise.html"
+        },
+        {
+          "label": "The best guess blurs",
+          "href": "courses/02-learning-to-undo-the-noise.html"
+        },
+        {
+          "label": "Error nobody can fix",
+          "href": "courses/02-learning-to-undo-the-noise.html"
+        }
+      ]
+    },
+    {
+      "label": "Step by step\nback",
+      "href": "courses/03-step-by-step-back.html",
+      "color": "#FBBF24",
+      "concepts": [
+        {
+          "label": "One step, by hand",
+          "href": "courses/03-step-by-step-back.html"
+        },
+        {
+          "label": "Many steps, no smear",
+          "href": "courses/03-step-by-step-back.html"
+        },
+        {
+          "label": "Two ways to walk",
+          "href": "courses/03-step-by-step-back.html"
+        }
+      ]
+    },
+    {
+      "label": "Steering with\nwords",
+      "href": "courses/04-steering-with-words.html",
+      "color": "#FB923C",
+      "concepts": [
+        {
+          "label": "Two answers, one push",
+          "href": "courses/04-steering-with-words.html"
+        },
+        {
+          "label": "What the push costs",
+          "href": "courses/04-steering-with-words.html"
+        },
+        {
+          "label": "Push in the middle",
+          "href": "courses/04-steering-with-words.html"
+        }
+      ]
+    },
+    {
+      "label": "Latents:\nworking small",
+      "href": "courses/05-latents-working-small.html",
+      "color": "#FB923C",
+      "concepts": [
+        {
+          "label": "Mostly fine detail",
+          "href": "courses/05-latents-working-small.html"
+        },
+        {
+          "label": "Squeeze, walk, open",
+          "href": "courses/05-latents-working-small.html"
+        },
+        {
+          "label": "What gets lost",
+          "href": "courses/05-latents-working-small.html"
+        }
+      ]
+    },
+    {
+      "label": "Image to video,\nand the limits",
+      "href": "courses/06-from-image-to-video.html",
+      "color": "#F87171",
+      "concepts": [
+        {
+          "label": "Frames that agree",
+          "href": "courses/06-from-image-to-video.html"
+        },
+        {
+          "label": "Drawing or copying",
+          "href": "courses/06-from-image-to-video.html"
+        },
+        {
+          "label": "Looks are not proof",
+          "href": "courses/06-from-image-to-video.html"
+        }
+      ]
+    }
+  ]
+};
+</script>
+<script src="assets/mindmap.js?v=4"></script>
+<script src="assets/app.js?v=4"></script>
+</body>
+</html>

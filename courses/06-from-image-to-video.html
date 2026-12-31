@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 6 of 6. Why a video needs more than good frames, when an image model hands back its training pictures, and why looking right is not being right. Ends with a finished one-page dial sheet.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="From image to video, and the limits - learn diffusion models with phoebe">
+<meta property="og:description" content="Session 6 of 6. A perfect learner of 20 examples can only hand them back. Test it in your browser, then finish your dial sheet.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-diffusion-models-with-phoebe/courses/06-from-image-to-video.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-diffusion-models-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="From image to video, and the limits - learn diffusion models with phoebe">
+<meta name="twitter:description" content="Session 6 of 6. A perfect learner of 20 examples can only hand them back. Test it in your browser, then finish your dial sheet.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-diffusion-models-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 6 · From image to video, and the limits - learn diffusion models with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-diffusion-models-with-phoebe</a> / Session 6 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Diffusion Models with Phoebe · Session 6 of 6</div>
+    <h1>From image to video, and <span class="accent">the limits</span></h1>
+    <p class="sub">You can now explain how a picture comes out of noise. Tonight is about the edges: many pictures that must agree with each other, a model that gives back what it was shown, and clips that look right while the events in them are wrong. You finish with one page to keep next to any image tool.</p>
+    <div class="chip-row">
+      <span class="chip level">🔴 Advanced</span>
+      <span class="chip audience">Leaders, analysts, builders</span>
+      <span class="chip audience">No code needed</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-17 · Video, copies, evidence</span>
+      <span class="a3" style="flex:5">17-40 · Build-along: two tests, one dial sheet</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">The method does not change tonight. A clip is noised and walked back like a single picture, only much bigger. What changes is what can go wrong, and most of it cannot be fixed with a slider. These are the cases where a person has to look.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A test for copying that has a fair comparison built in. The reason frames flicker and what keeps them together. And the finished six-line dial sheet, with a map from what you see to what to check.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers video</span>
+      <h2>A clip is not a pile of pictures</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Making 24 good pictures a second is not enough. They have to be pictures of the same thing. If each frame starts from its own noise, each one is a fine picture, and together they flicker.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four frames of a clip in a row, each cut into patches. One patch in the third frame looks at the other patches of its own frame, and at the patch in the same place in the other three frames.">
+        <defs>
+          <filter id="s6aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="113" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s6aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#A50ABD" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s6aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#221424" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s6aH { font: 800 12px Inter, sans-serif; fill: #221424; }
+          .s6aL { font: 600 12px Inter, sans-serif; fill: #221424; }
+          .s6aS { font: 400 11px Inter, sans-serif; fill: #654F69; }
+          .s6aN { font: 400 12px Inter, sans-serif; fill: #654F69; }
+        </style>
+        <g filter="url(#s6aSk)" fill="none" stroke="#221424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="44" y="66" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="84" y="66" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="124" y="66" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="164" y="66" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="44" y="106" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="84" y="106" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="124" y="106" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="164" y="106" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="44" y="146" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="84" y="146" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="124" y="146" width="40" height="40" fill="#ECE48D" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="164" y="146" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="44" y="186" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="84" y="186" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="124" y="186" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="164" y="186" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <circle cx="88" cy="169" r="20" stroke="#221424"/>
+        <rect x="250" y="66" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="290" y="66" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="330" y="66" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="370" y="66" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="250" y="106" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="290" y="106" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="330" y="106" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="370" y="106" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="250" y="146" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="290" y="146" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="330" y="146" width="40" height="40" fill="#ECE48D" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="370" y="146" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="250" y="186" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="290" y="186" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="330" y="186" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="370" y="186" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <circle cx="316" cy="183" r="20" stroke="#221424"/>
+        <rect x="456" y="66" width="40" height="40" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="496" y="66" width="40" height="40" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="536" y="66" width="40" height="40" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="576" y="66" width="40" height="40" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="456" y="106" width="40" height="40" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="496" y="106" width="40" height="40" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="536" y="106" width="40" height="40" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="576" y="106" width="40" height="40" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="456" y="146" width="40" height="40" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="496" y="146" width="40" height="40" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="536" y="146" width="40" height="40" fill="#A50ABD" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="576" y="146" width="40" height="40" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="456" y="186" width="40" height="40" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="496" y="186" width="40" height="40" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="536" y="186" width="40" height="40" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="576" y="186" width="40" height="40" fill="#FBF0FC" stroke="#D6C5D8" stroke-width="1.5"/>
+        <circle cx="544" cy="183" r="20" stroke="#221424"/>
+        <rect x="662" y="66" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="702" y="66" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="742" y="66" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="782" y="66" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="662" y="106" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="702" y="106" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="742" y="106" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="782" y="106" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="662" y="146" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="702" y="146" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="742" y="146" width="40" height="40" fill="#ECE48D" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="782" y="146" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="662" y="186" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="702" y="186" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="742" y="186" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <rect x="782" y="186" width="40" height="40" fill="#FFFFFF" stroke="#D6C5D8" stroke-width="1.5"/>
+        <circle cx="772" cy="169" r="20" stroke="#221424"/>
+        <path d="M556 166L478 166" stroke="#A50ABD" marker-end="url(#s6aAr)"/>
+        <path d="M556 166L486 98" stroke="#A50ABD" marker-end="url(#s6aAr)"/>
+        <path d="M556 166L580 98" stroke="#A50ABD" marker-end="url(#s6aAr)"/>
+        <path d="M556 166L496 210" stroke="#A50ABD" marker-end="url(#s6aAr)"/>
+        <path d="M556 146C330 40 370 40 144 144" stroke="#635B08" marker-end="url(#s6aAr)"/>
+        <path d="M556 146C433 50 473 50 350 144" stroke="#635B08" marker-end="url(#s6aAr)"/>
+        <path d="M556 146C639 50 679 50 762 144" stroke="#635B08" marker-end="url(#s6aAr)"/>
+        <rect x="44" y="274" width="18" height="14" rx="8" fill="#A50ABD" stroke="#221424"/>
+        <rect x="334" y="274" width="18" height="14" rx="8" fill="#ECE48D" stroke="#635B08"/>
+        </g>
+        <text class="s6aH" x="40" y="28">ONE PATCH, TWO WAYS OF LOOKING</text>
+        <text class="s6aL" x="124" y="250" text-anchor="middle">frame 1</text>
+        <text class="s6aL" x="330" y="250" text-anchor="middle">frame 2</text>
+        <text class="s6aL" x="536" y="250" text-anchor="middle">frame 3</text>
+        <text class="s6aL" x="742" y="250" text-anchor="middle">frame 4</text>
+        <text class="s6aS" x="70" y="286">the patch being worked on, and its own frame</text>
+        <text class="s6aS" x="360" y="286">the same place in the other frames</text>
+        <text class="s6aN" x="44" y="318">Without the second kind of look, each frame is drawn alone and nothing keeps the ball the same ball.</text>
+        <text class="s6aN" x="44" y="337">A schematic drawing. Real models work on latents of the frames, with many more patches.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - look around inside the frame, then look along the clip</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The new part: looking along time<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A video model noises and cleans the whole clip at once, as one long block. Inside the network, each patch looks at two things: the rest of its own frame, and the same place in the other frames. Ho and colleagues (2022) built it this way, by adding a look along time to an image model.</p>
+        <p>That second look is what keeps a red ball red and round from frame to frame. It also explains the price. Every extra second adds to the block that must be walked back from noise, all of it, at every step.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why clips are short, and sometimes hardly move<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The team behind Stable Video Diffusion (2023) lists its limits openly: some clips show too little motion, and long videos are expensive to make. They started from a trained image model and added time to it.</p>
+        <p>Predicting video in order to plan, for a robot or a car, is a different job. See <a href="https://phoebefu6.github.io/learn-world-models-with-phoebe/">World Models ↗</a>.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers copies</span>
+      <h2>Drawing, or handing back?</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Here is an uncomfortable fact about the training game from session 2. If a network played it perfectly on a fixed set of pictures, it could only ever give those pictures back. New pictures come from the network being imperfect in a useful way.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 356" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="New dots from a perfect guesser that knows only its training dots. With 5 training dots, 95 percent of new dots land on a training dot, 5 percent would by chance. With 20, 92 against 20. With 400, 100 against 99, so the question can no longer be answered this way.">
+        <defs>
+          <filter id="s6bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="127" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s6bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#A50ABD" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s6bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#221424" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s6bH { font: 800 12px Inter, sans-serif; fill: #221424; }
+          .s6bL { font: 600 12px Inter, sans-serif; fill: #221424; }
+          .s6bS { font: 400 11px Inter, sans-serif; fill: #654F69; }
+          .s6bA { font: 700 11px Inter, sans-serif; fill: #A50ABD; }
+          .s6bN { font: 400 12px Inter, sans-serif; fill: #654F69; }
+        </style>
+        <g filter="url(#s6bSk)" fill="none" stroke="#221424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="40" y="46" width="248" height="204" rx="8" transform="rotate(0.3 164 148)" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <path d="M250.4 148 L248.5 130 L242.9 112.9 L233.9 97.2 L221.8 83.8 L207.2 73.2 L190.7 65.8 L173 62.1 L155 62.1 L137.3 65.8 L120.8 73.2 L106.2 83.8 L94.1 97.2 L85.1 112.9 L79.5 130 L77.6 148 L79.5 166 L85.1 183.1 L94.1 198.8 L106.2 212.2 L120.8 222.8 L137.3 230.2 L155 233.9 L173 233.9 L190.7 230.2 L207.2 222.8 L221.8 212.2 L233.9 198.8 L242.9 183.1 L248.5 166 L250.4 148" stroke="#FCFBEB" stroke-width="8"/>
+        <circle cx="123.5" cy="224.7" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="115.7" cy="78.1" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="124.9" cy="70.2" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="246.7" cy="123.2" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="227.3" cy="204.8" r="8" stroke="#221424" stroke-width="1.5"/>
+        <g fill="#A50ABD" stroke="none"><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="115.7" cy="78.1" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="118.8" cy="75.4" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="115.9" cy="77.9" r="2.6"/><circle cx="119.3" cy="75" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="115.7" cy="78.1" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="116.6" cy="77.3" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="116" cy="77.8" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="124.6" cy="70.5" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="123" cy="71.8" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="124.7" cy="70.4" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="123.6" cy="71.3" r="2.6"/><circle cx="124.7" cy="70.4" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="117.2" cy="76.8" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="123.7" cy="71.2" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="124.6" cy="70.5" r="2.6"/><circle cx="124.9" cy="70.3" r="2.6"/><circle cx="115.7" cy="78.1" r="2.6"/><circle cx="124.9" cy="70.2" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="119.6" cy="74.7" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="124.4" cy="70.7" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="120.7" cy="73.8" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="116.1" cy="77.7" r="2.6"/><circle cx="124.9" cy="70.2" r="2.6"/><circle cx="115.9" cy="77.9" r="2.6"/><circle cx="115.9" cy="77.9" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="120.1" cy="74.3" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="119.4" cy="74.9" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="115.7" cy="78.1" r="2.6"/><circle cx="124.5" cy="70.5" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="117.8" cy="76.3" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="122.7" cy="72.1" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="116.9" cy="77" r="2.6"/><circle cx="116.8" cy="77.2" r="2.6"/><circle cx="124.9" cy="70.3" r="2.6"/><circle cx="116.3" cy="77.6" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="115.7" cy="78.1" r="2.6"/><circle cx="124" cy="71" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="118" cy="76.1" r="2.6"/><circle cx="121.4" cy="73.2" r="2.6"/><circle cx="124.9" cy="70.2" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="124.9" cy="70.2" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="124.7" cy="70.4" r="2.6"/><circle cx="124.8" cy="70.3" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="116.6" cy="77.3" r="2.6"/><circle cx="120.8" cy="73.7" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="119.3" cy="75" r="2.6"/><circle cx="124.6" cy="70.5" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="115.7" cy="78.1" r="2.6"/><circle cx="117.5" cy="76.5" r="2.6"/><circle cx="120.8" cy="73.7" r="2.6"/><circle cx="115.7" cy="78.1" r="2.6"/><circle cx="122.1" cy="72.6" r="2.6"/><circle cx="115.7" cy="78" r="2.6"/><circle cx="124.9" cy="70.2" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="122.3" cy="72.5" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="116.9" cy="77" r="2.6"/><circle cx="121.2" cy="73.4" r="2.6"/><circle cx="115.7" cy="78.1" r="2.6"/><circle cx="116.2" cy="77.6" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="124.9" cy="70.2" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="115.8" cy="78" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="124.9" cy="70.2" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="117" cy="76.9" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="115.7" cy="78.1" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="123.8" cy="71.1" r="2.6"/><circle cx="115.7" cy="78.1" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="124.8" cy="70.3" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="124.5" cy="70.6" r="2.6"/><circle cx="115.8" cy="78" r="2.6"/><circle cx="116.6" cy="77.3" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="115.8" cy="77.9" r="2.6"/><circle cx="124.9" cy="70.2" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="124.7" cy="70.4" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="115.7" cy="78.1" r="2.6"/><circle cx="124.7" cy="70.4" r="2.6"/><circle cx="122.8" cy="72" r="2.6"/><circle cx="124.9" cy="70.2" r="2.6"/><circle cx="115.8" cy="78" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="116.9" cy="77" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="116" cy="77.8" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="115.7" cy="78" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="116.1" cy="77.7" r="2.6"/><circle cx="123.3" cy="71.6" r="2.6"/><circle cx="115.7" cy="78.1" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="115.7" cy="78.1" r="2.6"/><circle cx="121.9" cy="72.8" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="124.7" cy="70.4" r="2.6"/><circle cx="124.8" cy="70.3" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="117.2" cy="76.8" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="122.6" cy="72.1" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="122.3" cy="72.5" r="2.6"/><circle cx="124.9" cy="70.2" r="2.6"/><circle cx="124.9" cy="70.3" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="124.1" cy="70.9" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="115.7" cy="78.1" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="124.9" cy="70.2" r="2.6"/><circle cx="116.2" cy="77.7" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="122.7" cy="72.1" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="122.6" cy="72.2" r="2.6"/><circle cx="122.8" cy="72.1" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="124.8" cy="70.3" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="124.4" cy="70.6" r="2.6"/><circle cx="124.9" cy="70.2" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="124.6" cy="70.4" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="124.9" cy="70.3" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="122.6" cy="72.2" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="115.8" cy="78" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="123" cy="71.9" r="2.6"/><circle cx="117.7" cy="76.4" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="120.2" cy="74.3" r="2.6"/><circle cx="124.4" cy="70.7" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="116.2" cy="77.6" r="2.6"/><circle cx="123.5" cy="71.4" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="115.8" cy="78" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="246.7" cy="123.2" r="2.6"/><circle cx="115.7" cy="78.1" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="124.9" cy="70.2" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/><circle cx="124.8" cy="70.3" r="2.6"/><circle cx="120" cy="74.4" r="2.6"/><circle cx="115.7" cy="78.1" r="2.6"/><circle cx="124" cy="71" r="2.6"/><circle cx="227.3" cy="204.8" r="2.6"/><circle cx="123.5" cy="224.7" r="2.6"/></g>
+        <rect x="316" y="46" width="248" height="204" rx="8" transform="rotate(-0.3 440 148)" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <path d="M526.4 148 L524.5 130 L518.9 112.9 L509.9 97.2 L497.8 83.8 L483.2 73.2 L466.7 65.8 L449 62.1 L431 62.1 L413.3 65.8 L396.8 73.2 L382.2 83.8 L370.1 97.2 L361.1 112.9 L355.5 130 L353.6 148 L355.5 166 L361.1 183.1 L370.1 198.8 L382.2 212.2 L396.8 222.8 L413.3 230.2 L431 233.9 L449 233.9 L466.7 230.2 L483.2 222.8 L497.8 212.2 L509.9 198.8 L518.9 183.1 L524.5 166 L526.4 148" stroke="#FCFBEB" stroke-width="8"/>
+        <circle cx="426.2" cy="60.3" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="425.1" cy="61.5" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="494.1" cy="214.3" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="390.3" cy="217.4" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="518.9" cy="189.2" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="485.7" cy="220.4" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="413.6" cy="67.3" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="362.7" cy="179.2" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="447.2" cy="233.9" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="445.9" cy="235.1" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="518.3" cy="113.5" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="522.1" cy="118.6" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="480.3" cy="73.8" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="522.5" cy="129.5" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="501.7" cy="87.6" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="489.3" cy="217.1" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="525.7" cy="139.1" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="524.3" cy="174.9" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="508.6" cy="91.2" r="8" stroke="#221424" stroke-width="1.5"/><circle cx="527.4" cy="151.8" r="8" stroke="#221424" stroke-width="1.5"/>
+        <g fill="#A50ABD" stroke="none"><circle cx="516.6" cy="109.4" r="2.6"/><circle cx="489.1" cy="217.6" r="2.6"/><circle cx="518.3" cy="189.7" r="2.6"/><circle cx="486.6" cy="77.9" r="2.6"/><circle cx="525" cy="136.9" r="2.6"/><circle cx="524.3" cy="174.9" r="2.6"/><circle cx="522.5" cy="127.4" r="2.6"/><circle cx="414.1" cy="67.1" r="2.6"/><circle cx="420.8" cy="63.5" r="2.6"/><circle cx="523.9" cy="176.2" r="2.6"/><circle cx="527" cy="149" r="2.6"/><circle cx="519.6" cy="115.3" r="2.6"/><circle cx="519.8" cy="115.5" r="2.6"/><circle cx="390.3" cy="217.4" r="2.6"/><circle cx="519.8" cy="115.5" r="2.6"/><circle cx="522.5" cy="127" r="2.6"/><circle cx="446.4" cy="234.6" r="2.6"/><circle cx="447.3" cy="234" r="2.6"/><circle cx="508.6" cy="91.4" r="2.6"/><circle cx="524.2" cy="175.1" r="2.6"/><circle cx="416.3" cy="65.9" r="2.6"/><circle cx="522.3" cy="124.7" r="2.6"/><circle cx="520.7" cy="117" r="2.6"/><circle cx="414.3" cy="66.9" r="2.6"/><circle cx="524.3" cy="175.1" r="2.6"/><circle cx="493.9" cy="214.4" r="2.6"/><circle cx="505.7" cy="89.8" r="2.6"/><circle cx="525.8" cy="139.8" r="2.6"/><circle cx="527.4" cy="151.7" r="2.6"/><circle cx="522.3" cy="124.6" r="2.6"/><circle cx="519.2" cy="114.7" r="2.6"/><circle cx="489" cy="217.7" r="2.6"/><circle cx="425.5" cy="61" r="2.6"/><circle cx="446.7" cy="234.4" r="2.6"/><circle cx="507.5" cy="90.7" r="2.6"/><circle cx="520.9" cy="117" r="2.6"/><circle cx="524.3" cy="135" r="2.6"/><circle cx="508.2" cy="91" r="2.6"/><circle cx="390.3" cy="217.4" r="2.6"/><circle cx="425.4" cy="61.1" r="2.6"/><circle cx="489.3" cy="217.5" r="2.6"/><circle cx="501.9" cy="87.8" r="2.6"/><circle cx="446.5" cy="234.5" r="2.6"/><circle cx="488" cy="218.5" r="2.6"/><circle cx="524.3" cy="134.8" r="2.6"/><circle cx="490.6" cy="216.5" r="2.6"/><circle cx="425.7" cy="60.9" r="2.6"/><circle cx="480.3" cy="73.8" r="2.6"/><circle cx="390.3" cy="217.4" r="2.6"/><circle cx="480.3" cy="73.8" r="2.6"/><circle cx="523.8" cy="176.4" r="2.6"/><circle cx="424.9" cy="61.4" r="2.6"/><circle cx="491.4" cy="216" r="2.6"/><circle cx="523" cy="130.6" r="2.6"/><circle cx="425.7" cy="60.8" r="2.6"/><circle cx="519.5" cy="187.5" r="2.6"/><circle cx="518.8" cy="189.3" r="2.6"/><circle cx="517" cy="110.3" r="2.6"/><circle cx="487.6" cy="218.8" r="2.6"/><circle cx="527.3" cy="150.8" r="2.6"/><circle cx="493.7" cy="214.5" r="2.6"/><circle cx="524.6" cy="135.7" r="2.6"/><circle cx="502.5" cy="88.1" r="2.6"/><circle cx="522.7" cy="129.4" r="2.6"/><circle cx="507.9" cy="90.9" r="2.6"/><circle cx="491.1" cy="216.2" r="2.6"/><circle cx="420.4" cy="63.8" r="2.6"/><circle cx="502.8" cy="88.2" r="2.6"/><circle cx="414.4" cy="66.9" r="2.6"/><circle cx="518.9" cy="189" r="2.6"/><circle cx="491.6" cy="215.9" r="2.6"/><circle cx="523.5" cy="132.5" r="2.6"/><circle cx="516.4" cy="109" r="2.6"/><circle cx="390.3" cy="217.4" r="2.6"/><circle cx="486.9" cy="219.4" r="2.6"/><circle cx="502.6" cy="88.1" r="2.6"/><circle cx="390.3" cy="217.4" r="2.6"/><circle cx="362.7" cy="179.2" r="2.6"/><circle cx="518.7" cy="113.9" r="2.6"/><circle cx="524.3" cy="174.9" r="2.6"/><circle cx="521.7" cy="118.8" r="2.6"/><circle cx="518.9" cy="189.1" r="2.6"/><circle cx="522.2" cy="123.3" r="2.6"/><circle cx="362.7" cy="179.2" r="2.6"/><circle cx="415.1" cy="66.5" r="2.6"/><circle cx="490.9" cy="216.3" r="2.6"/><circle cx="519.9" cy="115.6" r="2.6"/><circle cx="480.3" cy="73.8" r="2.6"/><circle cx="390.3" cy="217.4" r="2.6"/><circle cx="522.6" cy="128.4" r="2.6"/><circle cx="419.2" cy="64.4" r="2.6"/><circle cx="416.7" cy="65.7" r="2.6"/><circle cx="502.4" cy="88" r="2.6"/><circle cx="480.3" cy="73.8" r="2.6"/><circle cx="523.8" cy="176.4" r="2.6"/><circle cx="390.3" cy="217.4" r="2.6"/><circle cx="520.1" cy="116.1" r="2.6"/><circle cx="527.4" cy="151.9" r="2.6"/><circle cx="522.8" cy="179" r="2.6"/><circle cx="423.7" cy="62" r="2.6"/><circle cx="425.4" cy="61.1" r="2.6"/><circle cx="505" cy="89.4" r="2.6"/><circle cx="390.3" cy="217.4" r="2.6"/><circle cx="425.9" cy="60.7" r="2.6"/><circle cx="488.1" cy="218.4" r="2.6"/><circle cx="520.2" cy="116.1" r="2.6"/><circle cx="486.9" cy="219.4" r="2.6"/><circle cx="390.3" cy="217.4" r="2.6"/><circle cx="522.4" cy="126.7" r="2.6"/><circle cx="446.4" cy="234.6" r="2.6"/><circle cx="446.5" cy="234.5" r="2.6"/><circle cx="486.6" cy="219.6" r="2.6"/><circle cx="526.7" cy="157.1" r="2.6"/><circle cx="446.4" cy="234.6" r="2.6"/><circle cx="425.8" cy="60.8" r="2.6"/><circle cx="516.5" cy="109.3" r="2.6"/><circle cx="446.7" cy="234.4" r="2.6"/><circle cx="527.1" cy="149.6" r="2.6"/><circle cx="508.5" cy="91.7" r="2.6"/><circle cx="527.3" cy="150.8" r="2.6"/><circle cx="520.7" cy="117.6" r="2.6"/><circle cx="480.3" cy="73.8" r="2.6"/><circle cx="390.3" cy="217.4" r="2.6"/><circle cx="519" cy="188.9" r="2.6"/><circle cx="487.5" cy="218.9" r="2.6"/><circle cx="507.4" cy="90.6" r="2.6"/><circle cx="362.7" cy="179.2" r="2.6"/><circle cx="525.1" cy="137.5" r="2.6"/><circle cx="423.5" cy="62.1" r="2.6"/><circle cx="362.7" cy="179.2" r="2.6"/><circle cx="519.8" cy="115.5" r="2.6"/><circle cx="490.3" cy="216.7" r="2.6"/><circle cx="502.9" cy="88.3" r="2.6"/><circle cx="390.3" cy="217.4" r="2.6"/><circle cx="524.2" cy="175.2" r="2.6"/><circle cx="425.7" cy="60.9" r="2.6"/><circle cx="508.3" cy="91.1" r="2.6"/><circle cx="424.7" cy="61.5" r="2.6"/><circle cx="425.7" cy="60.9" r="2.6"/><circle cx="390.3" cy="217.4" r="2.6"/><circle cx="527.3" cy="151" r="2.6"/><circle cx="525.6" cy="139.1" r="2.6"/><circle cx="425.9" cy="60.7" r="2.6"/><circle cx="519.9" cy="115.6" r="2.6"/><circle cx="446.8" cy="234.2" r="2.6"/><circle cx="446.8" cy="234.3" r="2.6"/><circle cx="490.2" cy="216.8" r="2.6"/><circle cx="446.5" cy="234.5" r="2.6"/><circle cx="504.8" cy="89.2" r="2.6"/><circle cx="527.4" cy="151.7" r="2.6"/><circle cx="490.2" cy="216.8" r="2.6"/><circle cx="491.8" cy="215.7" r="2.6"/><circle cx="500" cy="86.5" r="2.6"/><circle cx="446.5" cy="234.5" r="2.6"/><circle cx="507.3" cy="90.6" r="2.6"/><circle cx="524.3" cy="174.9" r="2.6"/><circle cx="390.3" cy="217.4" r="2.6"/><circle cx="446.6" cy="234.4" r="2.6"/><circle cx="518.6" cy="113.8" r="2.6"/><circle cx="504.1" cy="88.9" r="2.6"/><circle cx="362.7" cy="179.2" r="2.6"/><circle cx="525.3" cy="137.9" r="2.6"/><circle cx="446.5" cy="234.5" r="2.6"/><circle cx="500.9" cy="87.1" r="2.6"/><circle cx="486.6" cy="219.6" r="2.6"/><circle cx="521.7" cy="118.9" r="2.6"/><circle cx="518.9" cy="189" r="2.6"/><circle cx="480.3" cy="73.8" r="2.6"/><circle cx="390.3" cy="217.4" r="2.6"/><circle cx="483.9" cy="76.2" r="2.6"/><circle cx="527.4" cy="151.7" r="2.6"/><circle cx="522" cy="180.9" r="2.6"/><circle cx="506.2" cy="90" r="2.6"/><circle cx="446.8" cy="234.3" r="2.6"/><circle cx="446.5" cy="234.5" r="2.6"/><circle cx="480.3" cy="73.8" r="2.6"/><circle cx="489" cy="217.7" r="2.6"/><circle cx="522.1" cy="123.9" r="2.6"/><circle cx="525.8" cy="140.2" r="2.6"/><circle cx="518.9" cy="189.1" r="2.6"/><circle cx="524.9" cy="136.8" r="2.6"/><circle cx="488.6" cy="217.9" r="2.6"/><circle cx="446.4" cy="234.6" r="2.6"/><circle cx="487.2" cy="219.1" r="2.6"/><circle cx="509.1" cy="92.5" r="2.6"/><circle cx="487.3" cy="219" r="2.6"/><circle cx="413.6" cy="67.3" r="2.6"/><circle cx="425.8" cy="60.8" r="2.6"/><circle cx="480.3" cy="73.8" r="2.6"/><circle cx="506.5" cy="90.1" r="2.6"/><circle cx="492.3" cy="215.4" r="2.6"/><circle cx="446.9" cy="234.2" r="2.6"/><circle cx="521.5" cy="118" r="2.6"/><circle cx="501.1" cy="87.3" r="2.6"/><circle cx="490.5" cy="216.6" r="2.6"/><circle cx="493.4" cy="214.7" r="2.6"/><circle cx="415.7" cy="66.2" r="2.6"/><circle cx="508.4" cy="91.1" r="2.6"/><circle cx="362.7" cy="179.2" r="2.6"/><circle cx="523.9" cy="133.5" r="2.6"/><circle cx="524.3" cy="175" r="2.6"/><circle cx="425.6" cy="60.9" r="2.6"/><circle cx="390.3" cy="217.4" r="2.6"/><circle cx="520.9" cy="117.3" r="2.6"/><circle cx="523.6" cy="176.8" r="2.6"/><circle cx="446.7" cy="234.4" r="2.6"/><circle cx="446.7" cy="234.3" r="2.6"/><circle cx="413.6" cy="67.3" r="2.6"/><circle cx="425.7" cy="60.9" r="2.6"/><circle cx="523.4" cy="177.3" r="2.6"/><circle cx="519.9" cy="115.7" r="2.6"/><circle cx="480.3" cy="73.8" r="2.6"/><circle cx="486.1" cy="220" r="2.6"/><circle cx="524.4" cy="174.5" r="2.6"/><circle cx="524.5" cy="173.8" r="2.6"/><circle cx="362.7" cy="179.2" r="2.6"/><circle cx="446.6" cy="234.4" r="2.6"/><circle cx="520.7" cy="116.7" r="2.6"/><circle cx="480.3" cy="73.8" r="2.6"/><circle cx="523.4" cy="177.3" r="2.6"/><circle cx="425.6" cy="60.9" r="2.6"/><circle cx="492.6" cy="215.2" r="2.6"/><circle cx="390.3" cy="217.4" r="2.6"/><circle cx="518.9" cy="189.2" r="2.6"/><circle cx="425.4" cy="61.1" r="2.6"/><circle cx="505.6" cy="89.7" r="2.6"/><circle cx="518.2" cy="113.2" r="2.6"/><circle cx="525.9" cy="140.7" r="2.6"/><circle cx="522.6" cy="128.9" r="2.6"/><circle cx="508.4" cy="91.2" r="2.6"/><circle cx="518.6" cy="189.4" r="2.6"/><circle cx="446.8" cy="234.3" r="2.6"/><circle cx="519" cy="114.4" r="2.6"/><circle cx="508.3" cy="91.1" r="2.6"/><circle cx="415.7" cy="66.2" r="2.6"/><circle cx="446.4" cy="234.6" r="2.6"/><circle cx="518.9" cy="189.2" r="2.6"/><circle cx="526" cy="141.7" r="2.6"/><circle cx="425.6" cy="60.9" r="2.6"/><circle cx="525.2" cy="137.7" r="2.6"/><circle cx="488" cy="218.4" r="2.6"/><circle cx="518.9" cy="189.2" r="2.6"/><circle cx="446.6" cy="234.5" r="2.6"/><circle cx="425.7" cy="60.9" r="2.6"/><circle cx="425.5" cy="61" r="2.6"/><circle cx="519.3" cy="114.9" r="2.6"/><circle cx="425.8" cy="60.7" r="2.6"/><circle cx="488.7" cy="217.9" r="2.6"/><circle cx="486.6" cy="219.6" r="2.6"/><circle cx="502.1" cy="87.8" r="2.6"/><circle cx="502.7" cy="88.2" r="2.6"/><circle cx="523.6" cy="132.7" r="2.6"/><circle cx="524.3" cy="174.9" r="2.6"/><circle cx="446.6" cy="234.5" r="2.6"/><circle cx="446.5" cy="234.5" r="2.6"/><circle cx="485.8" cy="220.3" r="2.6"/><circle cx="524.3" cy="174.9" r="2.6"/><circle cx="522.6" cy="128.5" r="2.6"/><circle cx="501.3" cy="87.4" r="2.6"/><circle cx="447.1" cy="234.1" r="2.6"/><circle cx="508" cy="90.9" r="2.6"/><circle cx="506" cy="89.9" r="2.6"/><circle cx="521.8" cy="181.6" r="2.6"/><circle cx="526.9" cy="148.1" r="2.6"/><circle cx="489.6" cy="217.3" r="2.6"/><circle cx="527.1" cy="153.8" r="2.6"/><circle cx="522.2" cy="124.8" r="2.6"/><circle cx="413.7" cy="67.3" r="2.6"/><circle cx="527.4" cy="151.7" r="2.6"/><circle cx="525.5" cy="138.4" r="2.6"/><circle cx="425.6" cy="60.9" r="2.6"/><circle cx="425.6" cy="60.9" r="2.6"/><circle cx="487.3" cy="219" r="2.6"/><circle cx="424.6" cy="61.5" r="2.6"/><circle cx="425.6" cy="60.9" r="2.6"/><circle cx="519.9" cy="115.7" r="2.6"/><circle cx="390.3" cy="217.4" r="2.6"/><circle cx="446.4" cy="234.6" r="2.6"/><circle cx="390.3" cy="217.4" r="2.6"/><circle cx="521.8" cy="119.5" r="2.6"/><circle cx="419.9" cy="64" r="2.6"/><circle cx="524.1" cy="134.4" r="2.6"/><circle cx="490.1" cy="216.9" r="2.6"/><circle cx="490" cy="216.9" r="2.6"/><circle cx="487.5" cy="218.8" r="2.6"/><circle cx="527.3" cy="151" r="2.6"/><circle cx="521.4" cy="118.3" r="2.6"/><circle cx="519.7" cy="115.3" r="2.6"/><circle cx="362.7" cy="179.2" r="2.6"/><circle cx="518.9" cy="189.2" r="2.6"/><circle cx="493.8" cy="214.4" r="2.6"/><circle cx="480.3" cy="73.8" r="2.6"/><circle cx="493.2" cy="214.8" r="2.6"/><circle cx="390.3" cy="217.4" r="2.6"/><circle cx="480.3" cy="73.8" r="2.6"/><circle cx="480.3" cy="73.8" r="2.6"/><circle cx="362.7" cy="179.2" r="2.6"/><circle cx="425.8" cy="60.8" r="2.6"/><circle cx="518.9" cy="189" r="2.6"/><circle cx="390.3" cy="217.4" r="2.6"/></g>
+        <rect x="592" y="46" width="248" height="204" rx="8" transform="rotate(0.2 716 148)" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <path d="M802.4 148 L800.5 130 L794.9 112.9 L785.9 97.2 L773.8 83.8 L759.2 73.2 L742.7 65.8 L725 62.1 L707 62.1 L689.3 65.8 L672.8 73.2 L658.2 83.8 L646.1 97.2 L637.1 112.9 L631.5 130 L629.6 148 L631.5 166 L637.1 183.1 L646.1 198.8 L658.2 212.2 L672.8 222.8 L689.3 230.2 L707 233.9 L725 233.9 L742.7 230.2 L759.2 222.8 L773.8 212.2 L785.9 198.8 L794.9 183.1 L800.5 166 L802.4 148" stroke="#FCFBEB" stroke-width="8"/>
+        <g fill="#A50ABD" stroke="none"><circle cx="782.8" cy="93.3" r="2.6"/><circle cx="631.8" cy="164.2" r="2.6"/><circle cx="778.2" cy="207.7" r="2.6"/><circle cx="660.3" cy="82.1" r="2.6"/><circle cx="801" cy="137.5" r="2.6"/><circle cx="789.4" cy="192.2" r="2.6"/><circle cx="788" cy="101.3" r="2.6"/><circle cx="638.5" cy="108" r="2.6"/><circle cx="660.1" cy="80.9" r="2.6"/><circle cx="749.4" cy="227.3" r="2.6"/><circle cx="797.3" cy="130.3" r="2.6"/><circle cx="783.3" cy="94.4" r="2.6"/><circle cx="784.1" cy="95.3" r="2.6"/><circle cx="630.5" cy="158.5" r="2.6"/><circle cx="790.3" cy="103.4" r="2.6"/><circle cx="798.2" cy="121.5" r="2.6"/><circle cx="691.5" cy="231" r="2.6"/><circle cx="631.1" cy="160.1" r="2.6"/><circle cx="782.9" cy="93.2" r="2.6"/><circle cx="792.8" cy="185.6" r="2.6"/><circle cx="651.3" cy="90.6" r="2.6"/><circle cx="795.5" cy="115.5" r="2.6"/><circle cx="784" cy="95.4" r="2.6"/><circle cx="639.6" cy="105.9" r="2.6"/><circle cx="789.4" cy="192.5" r="2.6"/><circle cx="776.6" cy="209.4" r="2.6"/><circle cx="726.8" cy="63" r="2.6"/><circle cx="802" cy="150.2" r="2.6"/><circle cx="797.1" cy="177.3" r="2.6"/><circle cx="797.3" cy="118.9" r="2.6"/><circle cx="767.9" cy="79.1" r="2.6"/><circle cx="636" cy="177.9" r="2.6"/><circle cx="670.2" cy="74" r="2.6"/><circle cx="645.2" cy="197.7" r="2.6"/><circle cx="736" cy="64.9" r="2.6"/><circle cx="791.3" cy="106" r="2.6"/><circle cx="747.7" cy="68.4" r="2.6"/><circle cx="737.6" cy="65.2" r="2.6"/><circle cx="646.9" cy="200.6" r="2.6"/><circle cx="651.1" cy="91.2" r="2.6"/><circle cx="733.8" cy="232" r="2.6"/><circle cx="698.2" cy="63.4" r="2.6"/><circle cx="648.6" cy="202.4" r="2.6"/><circle cx="735.1" cy="232" r="2.6"/><circle cx="800.3" cy="134.1" r="2.6"/><circle cx="699.4" cy="231.6" r="2.6"/><circle cx="679.2" cy="69" r="2.6"/><circle cx="722.3" cy="61.5" r="2.6"/><circle cx="630.6" cy="138.5" r="2.6"/><circle cx="723" cy="61" r="2.6"/><circle cx="795" cy="181.8" r="2.6"/><circle cx="662.3" cy="79.9" r="2.6"/><circle cx="763.7" cy="220.1" r="2.6"/><circle cx="774.2" cy="85.4" r="2.6"/><circle cx="690" cy="65.5" r="2.6"/><circle cx="778.5" cy="206.8" r="2.6"/><circle cx="770.3" cy="214.8" r="2.6"/><circle cx="787.7" cy="98.5" r="2.6"/><circle cx="732" cy="232.5" r="2.6"/><circle cx="800.6" cy="164.3" r="2.6"/><circle cx="775.2" cy="210.8" r="2.6"/><circle cx="800.5" cy="135.5" r="2.6"/><circle cx="669.5" cy="75.6" r="2.6"/><circle cx="791" cy="106.9" r="2.6"/><circle cx="774" cy="83.9" r="2.6"/><circle cx="762.9" cy="220.7" r="2.6"/><circle cx="637.7" cy="109.8" r="2.6"/><circle cx="741.2" cy="65.6" r="2.6"/><circle cx="636.4" cy="112.8" r="2.6"/><circle cx="630.9" cy="148.5" r="2.6"/><circle cx="764.6" cy="219.6" r="2.6"/><circle cx="683.1" cy="69" r="2.6"/><circle cx="779.9" cy="90.4" r="2.6"/><circle cx="642.1" cy="192.9" r="2.6"/><circle cx="737.9" cy="231.8" r="2.6"/><circle cx="664.9" cy="78.7" r="2.6"/><circle cx="669.4" cy="221.5" r="2.6"/><circle cx="631.1" cy="133.4" r="2.6"/><circle cx="738.2" cy="65.4" r="2.6"/><circle cx="788" cy="194.6" r="2.6"/><circle cx="794.7" cy="113.1" r="2.6"/><circle cx="783" cy="202.5" r="2.6"/><circle cx="793.8" cy="112" r="2.6"/><circle cx="630.3" cy="157.7" r="2.6"/><circle cx="656.2" cy="84.2" r="2.6"/><circle cx="755.3" cy="225.4" r="2.6"/><circle cx="786.4" cy="97.8" r="2.6"/><circle cx="679.8" cy="69.8" r="2.6"/><circle cx="637.7" cy="184.6" r="2.6"/><circle cx="798.3" cy="122.2" r="2.6"/><circle cx="652.1" cy="89.8" r="2.6"/><circle cx="651.9" cy="89.9" r="2.6"/><circle cx="733.5" cy="64" r="2.6"/><circle cx="637.6" cy="110.2" r="2.6"/><circle cx="681.2" cy="225.9" r="2.6"/><circle cx="630.3" cy="154.1" r="2.6"/><circle cx="732.7" cy="64.5" r="2.6"/><circle cx="800.2" cy="170.9" r="2.6"/><circle cx="792.9" cy="185.7" r="2.6"/><circle cx="655.4" cy="86" r="2.6"/><circle cx="666.7" cy="76.7" r="2.6"/><circle cx="749" cy="68" r="2.6"/><circle cx="649.1" cy="203.5" r="2.6"/><circle cx="712.7" cy="61" r="2.6"/><circle cx="746.9" cy="229.2" r="2.6"/><circle cx="783" cy="94.3" r="2.6"/><circle cx="732.5" cy="232.5" r="2.6"/><circle cx="637.3" cy="183.7" r="2.6"/><circle cx="793.7" cy="112" r="2.6"/><circle cx="685.8" cy="229.3" r="2.6"/><circle cx="687.9" cy="229.9" r="2.6"/><circle cx="739.4" cy="231.6" r="2.6"/><circle cx="799.8" cy="172.2" r="2.6"/><circle cx="660.2" cy="213.8" r="2.6"/><circle cx="699.6" cy="62.7" r="2.6"/><circle cx="748.3" cy="68.1" r="2.6"/><circle cx="675.7" cy="223.8" r="2.6"/><circle cx="633.1" cy="127" r="2.6"/><circle cx="673.3" cy="73.2" r="2.6"/><circle cx="801.4" cy="162" r="2.6"/><circle cx="666.4" cy="78" r="2.6"/><circle cx="700.2" cy="62.7" r="2.6"/><circle cx="645.3" cy="198.5" r="2.6"/><circle cx="787.2" cy="197.3" r="2.6"/><circle cx="724.8" cy="233.7" r="2.6"/><circle cx="769.9" cy="79.6" r="2.6"/><circle cx="631.4" cy="130.6" r="2.6"/><circle cx="647.2" cy="96.3" r="2.6"/><circle cx="663.7" cy="78.1" r="2.6"/><circle cx="631.2" cy="133" r="2.6"/><circle cx="698.1" cy="63.7" r="2.6"/><circle cx="630.9" cy="154.2" r="2.6"/><circle cx="748.5" cy="67.5" r="2.6"/><circle cx="634.3" cy="175.1" r="2.6"/><circle cx="772.5" cy="212.7" r="2.6"/><circle cx="670.8" cy="74.1" r="2.6"/><circle cx="777.8" cy="87.8" r="2.6"/><circle cx="649.9" cy="92.5" r="2.6"/><circle cx="667.8" cy="76.3" r="2.6"/><circle cx="630.4" cy="153.8" r="2.6"/><circle cx="632.3" cy="129.6" r="2.6"/><circle cx="802" cy="144.7" r="2.6"/><circle cx="714" cy="61" r="2.6"/><circle cx="766.4" cy="78" r="2.6"/><circle cx="682.6" cy="227.5" r="2.6"/><circle cx="631.2" cy="134.3" r="2.6"/><circle cx="644.4" cy="195.6" r="2.6"/><circle cx="639.1" cy="187" r="2.6"/><circle cx="747.4" cy="67.5" r="2.6"/><circle cx="799.9" cy="170.4" r="2.6"/><circle cx="636.9" cy="179.6" r="2.6"/><circle cx="757.3" cy="224" r="2.6"/><circle cx="648.9" cy="93.8" r="2.6"/><circle cx="706" cy="233.4" r="2.6"/><circle cx="768.2" cy="78.1" r="2.6"/><circle cx="799.4" cy="173.6" r="2.6"/><circle cx="630.4" cy="154.5" r="2.6"/><circle cx="670.7" cy="220.5" r="2.6"/><circle cx="785.1" cy="95.7" r="2.6"/><circle cx="704.9" cy="62.1" r="2.6"/><circle cx="632" cy="127.9" r="2.6"/><circle cx="801.5" cy="139.4" r="2.6"/><circle cx="636.6" cy="180.9" r="2.6"/><circle cx="721.5" cy="61.5" r="2.6"/><circle cx="750.1" cy="228.8" r="2.6"/><circle cx="794.5" cy="112.6" r="2.6"/><circle cx="787.5" cy="197.1" r="2.6"/><circle cx="702.6" cy="62.3" r="2.6"/><circle cx="631.3" cy="133.1" r="2.6"/><circle cx="641.5" cy="103.3" r="2.6"/><circle cx="800.3" cy="169.1" r="2.6"/><circle cx="632.3" cy="166.2" r="2.6"/><circle cx="750.5" cy="68.8" r="2.6"/><circle cx="635.9" cy="178.2" r="2.6"/><circle cx="663.9" cy="216.6" r="2.6"/><circle cx="705.1" cy="61.8" r="2.6"/><circle cx="731.3" cy="232.4" r="2.6"/><circle cx="776.8" cy="87.9" r="2.6"/><circle cx="801.7" cy="152" r="2.6"/><circle cx="707.7" cy="232.5" r="2.6"/><circle cx="800.8" cy="136.9" r="2.6"/><circle cx="655.5" cy="208.8" r="2.6"/><circle cx="719.8" cy="235.5" r="2.6"/><circle cx="665.1" cy="217" r="2.6"/><circle cx="782.8" cy="93.2" r="2.6"/><circle cx="705.9" cy="232.8" r="2.6"/><circle cx="635.6" cy="113.9" r="2.6"/><circle cx="697.5" cy="63.2" r="2.6"/><circle cx="680.5" cy="69.5" r="2.6"/><circle cx="745.4" cy="67" r="2.6"/><circle cx="630.8" cy="138.2" r="2.6"/><circle cx="722.1" cy="234.5" r="2.6"/><circle cx="793.6" cy="110.7" r="2.6"/><circle cx="647.4" cy="95.5" r="2.6"/><circle cx="722.7" cy="233.5" r="2.6"/><circle cx="667.8" cy="218.3" r="2.6"/><circle cx="636.8" cy="111.7" r="2.6"/><circle cx="778.8" cy="88.9" r="2.6"/><circle cx="631.4" cy="131.8" r="2.6"/><circle cx="796.6" cy="119" r="2.6"/><circle cx="630.9" cy="139.9" r="2.6"/><circle cx="672.9" cy="72.3" r="2.6"/><circle cx="630.4" cy="142.7" r="2.6"/><circle cx="785.2" cy="96.8" r="2.6"/><circle cx="783.4" cy="201.2" r="2.6"/><circle cx="688.3" cy="229.8" r="2.6"/><circle cx="681.4" cy="226.9" r="2.6"/><circle cx="636.9" cy="109.8" r="2.6"/><circle cx="670.3" cy="74.6" r="2.6"/><circle cx="795.3" cy="181.1" r="2.6"/><circle cx="749.3" cy="68.7" r="2.6"/><circle cx="718.1" cy="61.2" r="2.6"/><circle cx="730.2" cy="233" r="2.6"/><circle cx="797" cy="177.9" r="2.6"/><circle cx="661.8" cy="213.7" r="2.6"/><circle cx="630.1" cy="155.7" r="2.6"/><circle cx="680.5" cy="226.6" r="2.6"/><circle cx="790.9" cy="105.1" r="2.6"/><circle cx="650.6" cy="92" r="2.6"/><circle cx="789" cy="193.5" r="2.6"/><circle cx="670.8" cy="73.9" r="2.6"/><circle cx="766.8" cy="217.8" r="2.6"/><circle cx="653.8" cy="208.8" r="2.6"/><circle cx="782.3" cy="203.6" r="2.6"/><circle cx="667.8" cy="75.8" r="2.6"/><circle cx="753.5" cy="70.1" r="2.6"/><circle cx="749.7" cy="68.7" r="2.6"/><circle cx="802" cy="152.2" r="2.6"/><circle cx="748.7" cy="68.6" r="2.6"/><circle cx="766.2" cy="76.9" r="2.6"/><circle cx="772.4" cy="213.1" r="2.6"/><circle cx="630.6" cy="146.6" r="2.6"/><circle cx="782.1" cy="93" r="2.6"/><circle cx="759" cy="73" r="2.6"/><circle cx="642.1" cy="101.7" r="2.6"/><circle cx="656.1" cy="210.1" r="2.6"/><circle cx="780.4" cy="205.3" r="2.6"/><circle cx="801.5" cy="153.8" r="2.6"/><circle cx="671" cy="73.8" r="2.6"/><circle cx="801.2" cy="139.6" r="2.6"/><circle cx="747.4" cy="229" r="2.6"/><circle cx="783.3" cy="202.5" r="2.6"/><circle cx="680.4" cy="226.8" r="2.6"/><circle cx="672.5" cy="73" r="2.6"/><circle cx="669.3" cy="74.7" r="2.6"/><circle cx="786.7" cy="97.9" r="2.6"/><circle cx="703.8" cy="61.8" r="2.6"/><circle cx="728.3" cy="233" r="2.6"/><circle cx="688.7" cy="229.9" r="2.6"/><circle cx="712.3" cy="61.4" r="2.6"/><circle cx="736.4" cy="64.7" r="2.6"/><circle cx="791.7" cy="108.8" r="2.6"/><circle cx="800.2" cy="172.2" r="2.6"/><circle cx="679.2" cy="226.1" r="2.6"/><circle cx="667" cy="218.5" r="2.6"/><circle cx="728.3" cy="233.5" r="2.6"/><circle cx="796.6" cy="178.7" r="2.6"/><circle cx="791.2" cy="107.1" r="2.6"/><circle cx="716.1" cy="61.2" r="2.6"/><circle cx="642" cy="191.8" r="2.6"/><circle cx="747.1" cy="67.6" r="2.6"/><circle cx="760.4" cy="73.2" r="2.6"/><circle cx="793.4" cy="184.9" r="2.6"/><circle cx="682.8" cy="69.5" r="2.6"/><circle cx="753.6" cy="226.6" r="2.6"/><circle cx="796.9" cy="177.9" r="2.6"/><circle cx="767.9" cy="80" r="2.6"/><circle cx="632.9" cy="125.7" r="2.6"/><circle cx="799.6" cy="171.1" r="2.6"/><circle cx="801.7" cy="142.9" r="2.6"/><circle cx="673.1" cy="72.4" r="2.6"/><circle cx="653.3" cy="88.7" r="2.6"/><circle cx="751.3" cy="228.1" r="2.6"/><circle cx="663.3" cy="78.8" r="2.6"/><circle cx="674.7" cy="70.2" r="2.6"/><circle cx="776.5" cy="87.2" r="2.6"/><circle cx="654.1" cy="208.6" r="2.6"/><circle cx="664.1" cy="216.8" r="2.6"/><circle cx="640.1" cy="189.6" r="2.6"/><circle cx="794.5" cy="112.8" r="2.6"/><circle cx="639.6" cy="106.2" r="2.6"/><circle cx="746.6" cy="68" r="2.6"/><circle cx="746.4" cy="229" r="2.6"/><circle cx="721.2" cy="233.7" r="2.6"/><circle cx="631.4" cy="132.7" r="2.6"/><circle cx="801.4" cy="162.4" r="2.6"/><circle cx="790.1" cy="104.3" r="2.6"/><circle cx="771.5" cy="82.5" r="2.6"/><circle cx="630.9" cy="135.2" r="2.6"/><circle cx="684.9" cy="228" r="2.6"/><circle cx="771.9" cy="213.7" r="2.6"/><circle cx="729.5" cy="62.7" r="2.6"/><circle cx="771.9" cy="213.7" r="2.6"/><circle cx="651.3" cy="205.9" r="2.6"/><circle cx="720.5" cy="61.3" r="2.6"/><circle cx="666.2" cy="77.7" r="2.6"/><circle cx="630.8" cy="135.5" r="2.6"/><circle cx="688.1" cy="66.3" r="2.6"/><circle cx="747" cy="228.3" r="2.6"/><circle cx="635.5" cy="178.2" r="2.6"/></g>
+        </g>
+        <text class="s6bH" x="40" y="28">WHAT A PERFECT GUESSER DRAWS</text>
+        <text class="s6bL" x="164" y="276" text-anchor="middle">5 training dots</text>
+        <text class="s6bA" x="164" y="296" text-anchor="middle">95% sit on a training dot</text>
+        <text class="s6bS" x="164" y="313" text-anchor="middle">fresh ring dots: 5%</text>
+        <text class="s6bL" x="440" y="276" text-anchor="middle">20 training dots</text>
+        <text class="s6bA" x="440" y="296" text-anchor="middle">92% sit on a training dot</text>
+        <text class="s6bS" x="440" y="313" text-anchor="middle">fresh ring dots: 20%</text>
+        <text class="s6bL" x="716" y="276" text-anchor="middle">400 training dots</text>
+        <text class="s6bA" x="716" y="296" text-anchor="middle">100% sit on a training dot</text>
+        <text class="s6bS" x="716" y="313" text-anchor="middle">fresh ring dots: 99%</text>
+        <text class="s6bN" x="40" y="344">Black circles: training dots. With 400 (circles not drawn) the ring is so full that every dot is near one, copied or not.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a perfect learner of a few examples can only hand them back</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>It happens in real models, rarely and measurably<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Carlini and colleagues (2023) tested Stable Diffusion with the 350,000 most repeated images in its training data. They made 500 pictures for each caption, 175 million in all, and found 109 near-copies: 94 by an automatic test and the rest by eye. That is very few, from a set chosen to be the most likely to be copied. Removing repeats from the training data lowered the count in a smaller test, though not to zero.</p>
+        <p>Somepalli and colleagues (2022) looked at ordinary captions with a looser test, which also counts copied parts such as a background. About 1.88% of the pictures were very similar to a training image, and the authors think that is too low, since they searched only a small part of the training set. Two tests, two definitions, two answers. Ask which one a claim uses.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>So where does anything new come from?<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>This is an open question. One recent answer (Kamb and Ganguli, 2024) studied simple networks that look at small patches and treat every place alike. Such a network cannot copy whole pictures perfectly, so it mixes patches from many of them. For those networks the theory predicted the outputs well. Large text-to-image models are another matter.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>One question before you publish.</strong> A team makes a campaign image and someone says, "I have seen this before" (constructed example). Treat it as a possible copy: run a reverse image search, try a few other seeds, and keep a note of the prompt and tool. Who owns what is a legal question for your own country. <a href="https://phoebefu6.github.io/learn-ai-illustration-with-phoebe/">AI Illustration ↗</a> covers image rights.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers evidence</span>
+      <h2>Looking right is not being right</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">A diffusion model is trained to make things that look like its examples. Nothing in the training game checks a fact, a count or a law of physics. So test for those separately, with questions that have a right answer.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 316" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three published test results. The best video model scored 24.1 out of 100 on continuing filmed physical events. The best image model placed two objects correctly in relation to each other in 15 percent of pictures, and gave two objects the right colours in 35 percent.">
+        <defs>
+          <filter id="s6cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="131" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s6cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#A50ABD" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s6cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#221424" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s6cH { font: 800 12px Inter, sans-serif; fill: #221424; }
+          .s6cL { font: 600 12px Inter, sans-serif; fill: #221424; }
+          .s6cS { font: 400 11px Inter, sans-serif; fill: #654F69; }
+          .s6cV { font: 800 18px Inter, sans-serif; fill: #5D066B; }
+          .s6cN { font: 400 12px Inter, sans-serif; fill: #654F69; }
+        </style>
+        <g filter="url(#s6cSk)" fill="none" stroke="#221424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="330" y="54" width="420" height="40" rx="8" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <rect x="330" y="54" width="101" height="40" rx="8" fill="#A50ABD" stroke="#221424"/>
+        <rect x="330" y="132" width="420" height="40" rx="8" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <rect x="330" y="132" width="63" height="40" rx="8" fill="#ECE48D" stroke="#635B08"/>
+        <rect x="330" y="210" width="420" height="40" rx="8" fill="#FFFFFF" stroke="#D6C5D8"/>
+        <rect x="330" y="210" width="147" height="40" rx="8" fill="#ECE48D" stroke="#635B08"/>
+        </g>
+        <text class="s6cH" x="40" y="28">THE BEST MODEL IN EACH TEST</text>
+        <text class="s6cL" x="314" y="72" text-anchor="end">What happens next in a filmed event</text>
+        <text class="s6cS" x="314" y="90" text-anchor="end">100 = two real takes of it. Tested in 2025</text>
+        <text class="s6cV" x="766" y="81">24.1</text>
+        <text class="s6cL" x="314" y="150" text-anchor="end">"A to the left of B" drawn correctly</text>
+        <text class="s6cS" x="314" y="168" text-anchor="end">Image models tested in 2023</text>
+        <text class="s6cV" x="766" y="159">15%</text>
+        <text class="s6cL" x="314" y="228" text-anchor="end">Two objects, each in its own colour</text>
+        <text class="s6cS" x="314" y="246" text-anchor="end">Image models tested in 2023</text>
+        <text class="s6cV" x="766" y="237">35%</text>
+        <text class="s6cS" x="330" y="290">0</text>
+        <text class="s6cS" x="750" y="290" text-anchor="end">100</text>
+        <text class="s6cN" x="40" y="308">Newer models will do better. The test idea lasts longer than the scores.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - three tests with a right answer, and the best score each paper found</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Good looks and correct events are measured apart<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>In the Physics-IQ test (2025), models had to continue 396 short films of real events, such as collisions and flowing liquids. Real films of the same event count as 100. The best model scored 24.1. They also had an AI model rate how real each clip looked. Across the eight video models tested, looks and correct events showed no significant link.</p>
+        <p>Kang and colleagues (2024) trained video models on simple moving shapes, where every rule was known. The models did well on cases like their training data and failed on new ones. They seemed to follow the closest example, not the rule. Making the model bigger did not fix that.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What a picture costs in energy<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Luccioni and colleagues (2023) measured many models on the same computers. Making 1,000 images took 2.907 kWh on average, against 0.047 kWh for writing 1,000 short texts. The spread between image models was large. You now know why pictures cost more: one picture is many runs of a big network, and guidance doubles them.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along · two small tests</span>
+      <h2>Catch a copier, then stop the flicker</h2>
+      <span class="tag demo">★ 23 min</span>
+    </div>
+    <p class="lede">First, a test for copying. Black circles are training dots, violet dots are new. Compare the first number with the second, which tells you what honest new dots would score.</p>
+
+    <div id="dfm-copy"></div>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Start with 20 training dots and the perfect score.</strong> 92% of the new dots sit on a training dot. Fresh ring dots would score 20%. That gap is copying.</p>
+        <div class="prompt-box good"><span class="label">★ Step 1 · new dots within 0.05 of a training dot</span><span class="dfm-pre">training dots   perfect guesser   fresh ring dots
+5                    95%                5%
+20                   92%               20%
+100                  93%               74%
+400                 100%               99%
+
+real network trained on 20 dots only     55%
+real network trained on fresh dots       23%</span></div>
+      </div>
+      <div class="step">
+        <p><strong>Switch to the real network trained on 20 dots.</strong> 55%: it copies a lot, but smears between the dots as well. The network trained on endless fresh dots scores 23%, close to the 20% you would expect by accident.</p>
+      </div>
+      <div class="step">
+        <p><strong>Now 400 training dots.</strong> 100% against 99%. This test can no longer tell copying from honest work. A test for copies needs a comparison group, and it needs room to fail.</p>
+        <div class="prompt-box good"><span class="label">★ Step 2 · copies.py, with its real output</span><span class="dfm-pre">import numpy as np
+rng = np.random.default_rng(1)
+
+def ring(n):
+    a = rng.uniform(0, 2 * np.pi, n)
+    return 1.2 * np.c_[np.cos(a), np.sin(a)] + 0.02 * rng.standard_normal((n, 2))
+
+def share_on(made, known, limit=0.05):
+    nearest = np.sqrt(((made[:, None] - known) ** 2).sum(2)).min(1)
+    return f"{(nearest &lt;= limit).mean():.0%}"
+
+training = ring(20)
+copier = training[rng.integers(0, 20, 400)] + 0.01 * rng.standard_normal((400, 2))
+artist = ring(400)                              # draws the ring, never looks at the training dots
+print("copier:", share_on(copier, training), "of its dots sit on a training dot")
+print("artist:", share_on(artist, training), "do, by accident")
+
+# copier: 100% of its dots sit on a training dot
+# artist: 23% do, by accident</span></div>
+      </div>
+      <div class="step">
+        <p><strong>Then the frames.</strong> Go on to the second bench below. Each line follows one dot through eight frames of the same request.</p>
+      </div>
+    </div>
+
+    <div id="dfm-frames"></div>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Press the three buttons in turn.</strong> New noise for every frame: the average jump is 1.51, on a ring 2.40 wide. Every frame is a good ring and the clip is flicker. The same noise: 0.00, a still. Noise that turns a little: 0.13, a smooth drift.</p>
+      </div>
+      <div class="step">
+        <p><strong>Ask what the drift means.</strong> It is smooth, and nobody chose where anything goes. Smooth is easy. Motion with a reason has to be learned from real clips, which is what the look along time is for.</p>
+      </div>
+      <div class="step">
+        <p><strong>Complete your dial sheet.</strong> Add line 6, then read all six together.</p>
+        <div class="prompt-box good"><span class="label">★ Step 3 · the finished dial sheet</span><span class="dfm-pre dfm-say">1 NOISE LEVEL     starting from your own picture: more noise, less of it left
+2 THE NETWORK     guesses noise. One guess is a blur. Ask what it learned from
+3 STEPS, SEED     double the steps until you cannot tell. A seed fixes the start
+4 GUIDANCE SCALE  low: drifts off. High: all alike. Make 20 and count
+5 FINE DETAIL     small, thin, rare things get lost. Enlarge or add by hand
+6 LIMITS          smooth is not true. Check facts, counts, physics, copies</span></div>
+      </div>
+    </div>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 418" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="What you see, and which dial to check. Soft or smeared: steps. All results alike: guidance scale. Ignores the request: guidance scale up, then simpler words. Small print is mush: size in the frame. Looks like a known picture: check for copies. Clip looks good but events are wrong: check against how things really move.">
+        <defs>
+          <filter id="s6dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="137" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s6dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#A50ABD" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s6dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#221424" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s6dL { font: 600 12px Inter, sans-serif; fill: #221424; }
+          .s6dS { font: 400 11px Inter, sans-serif; fill: #654F69; }
+          .s6dB { font: 800 11px Inter, sans-serif; fill: #635B08; }
+          .s6dA { font: 700 11px Inter, sans-serif; fill: #A50ABD; }
+          .s6dN { font: 400 12px Inter, sans-serif; fill: #654F69; }
+        </style>
+        <g filter="url(#s6dSk)" fill="none" stroke="#221424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="40" y="42" width="330" height="44" rx="8" transform="rotate(-0.3 205 64)" fill="#FFFFFF" stroke="#A50ABD"/>
+        <rect x="500" y="42" width="340" height="44" rx="8" transform="rotate(0.3 670 64)" fill="#ECE48D" stroke="#635B08"/>
+        <path d="M376 64C420 54 450 74 492 64" marker-end="url(#s6dAr)"/>
+        <rect x="40" y="102" width="330" height="44" rx="8" transform="rotate(0.3 205 124)" fill="#FBF0FC" stroke="#A50ABD"/>
+        <rect x="500" y="102" width="340" height="44" rx="8" transform="rotate(-0.3 670 124)" fill="#ECE48D" stroke="#635B08"/>
+        <path d="M376 124C420 114 450 134 492 124" marker-end="url(#s6dAr)"/>
+        <rect x="40" y="162" width="330" height="44" rx="8" transform="rotate(-0.3 205 184)" fill="#FFFFFF" stroke="#A50ABD"/>
+        <rect x="500" y="162" width="340" height="44" rx="8" transform="rotate(0.3 670 184)" fill="#ECE48D" stroke="#635B08"/>
+        <path d="M376 184C420 174 450 194 492 184" marker-end="url(#s6dAr)"/>
+        <rect x="40" y="222" width="330" height="44" rx="8" transform="rotate(0.3 205 244)" fill="#FBF0FC" stroke="#A50ABD"/>
+        <rect x="500" y="222" width="340" height="44" rx="8" transform="rotate(-0.3 670 244)" fill="#ECE48D" stroke="#635B08"/>
+        <path d="M376 244C420 234 450 254 492 244" marker-end="url(#s6dAr)"/>
+        <rect x="40" y="282" width="330" height="44" rx="8" transform="rotate(-0.3 205 304)" fill="#FFFFFF" stroke="#A50ABD"/>
+        <rect x="500" y="282" width="340" height="44" rx="8" transform="rotate(0.3 670 304)" fill="#FEF2F2" stroke="#FCA5A5"/>
+        <path d="M376 304C420 294 450 314 492 304" marker-end="url(#s6dAr)"/>
+        <rect x="40" y="342" width="330" height="44" rx="8" transform="rotate(0.3 205 364)" fill="#FBF0FC" stroke="#A50ABD"/>
+        <rect x="500" y="342" width="340" height="44" rx="8" transform="rotate(-0.3 670 364)" fill="#FEF2F2" stroke="#FCA5A5"/>
+        <path d="M376 364C420 354 450 374 492 364" marker-end="url(#s6dAr)"/>
+        </g>
+        <text class="s6dA" x="60" y="28">WHAT YOU SEE</text>
+        <text class="s6dB" x="520" y="28">WHAT TO CHECK FIRST</text>
+        <text class="s6dL" x="58" y="69">Soft, smeared, unfinished</text>
+        <text class="s6dL" x="518" y="62">Steps too low</text>
+        <text class="s6dS" x="518" y="78">session 3</text>
+        <text class="s6dL" x="58" y="129">Every result looks the same</text>
+        <text class="s6dL" x="518" y="122">Guidance scale too high</text>
+        <text class="s6dS" x="518" y="138">session 4</text>
+        <text class="s6dL" x="58" y="189">It ignores part of the request</text>
+        <text class="s6dL" x="518" y="182">Scale a little up, then fewer things at once</text>
+        <text class="s6dS" x="518" y="198">session 4</text>
+        <text class="s6dL" x="58" y="249">Small print and far faces are mush</text>
+        <text class="s6dL" x="518" y="242">Make them larger, or add them by hand</text>
+        <text class="s6dS" x="518" y="258">session 5</text>
+        <text class="s6dL" x="58" y="309">It looks like a picture you know</text>
+        <text class="s6dL" x="518" y="302">Possible copy: search before you publish</text>
+        <text class="s6dS" x="518" y="318">session 6</text>
+        <text class="s6dL" x="58" y="369">A smooth clip where events are wrong</text>
+        <text class="s6dL" x="518" y="362">No dial. Check it against the real world</text>
+        <text class="s6dS" x="518" y="378">session 6</text>
+        <text class="s6dN" x="40" y="411">The last two have no slider. They need a person who looks.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - from what you see to the dial that causes it</figcaption>
+    </figure>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>After the last session</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Use the dial sheet once</strong> on a real task this week. Which line did you need?</li>
+      <li><strong>Write five requests with a right answer</strong> ("three red cups to the left of a blue plate"). Make four pictures of each and count.</li>
+      <li><strong>Watch one AI clip three times:</strong> once for looks, once for one object only, once for what falls, spills or breaks.</li>
+      <li><strong>Explain the main question</strong> to someone in one minute: how does a picture come out of noise?</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 6 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · Every frame is a good picture, but the clip flickers. What is missing?</p>
+      <button class="qopt" type="button">A · More steps per frame</button>
+      <button class="qopt" type="button">B · A look along time, so that frames agree with each other</button>
+      <button class="qopt" type="button">C · A higher guidance scale</button>
+      <button class="qopt" type="button">D · A larger picture</button>
+      <p class="qwhy">Each frame started from its own noise and never saw the others. The average jump on the bench was 1.51.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · A test finds that 99% of new dots are near a training dot. Is the model copying?</p>
+      <button class="qopt" type="button">A · Yes, 99% is high</button>
+      <button class="qopt" type="button">B · No, 99% is never copying</button>
+      <button class="qopt" type="button">C · Only if the dots are violet</button>
+      <button class="qopt" type="button">D · You cannot tell until you know what honest new dots would score</button>
+      <p class="qwhy">With 400 training dots, fresh ring dots score 99% too. Without that comparison the number means nothing.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · A clip of pouring water looks completely real. What do you know about its physics?</p>
+      <button class="qopt" type="button">A · Very little, because looks and correct events are separate things</button>
+      <button class="qopt" type="button">B · It must be right, or it would look odd</button>
+      <button class="qopt" type="button">C · It is right if the clip is long</button>
+      <button class="qopt" type="button">D · It is right if guidance was off</button>
+      <p class="qwhy">In the Physics-IQ test the best model scored 24.1 of 100, and realistic looks showed no significant link with getting events right.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Looking along time added to an image model</span><span class="note"><a href="https://arxiv.org/abs/2204.03458">Ho et al., Video Diffusion Models (2022) ↗</a>. Read: the opening of section 3</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Little motion, costly long clips</span><span class="note"><a href="https://arxiv.org/abs/2311.15127">Blattmann et al., Stable Video Diffusion (2023) ↗</a>. Read: the abstract and appendix A</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">109 near-copies from 175 million pictures</span><span class="note"><a href="https://arxiv.org/abs/2301.13188">Carlini et al., Extracting Training Data from Diffusion Models (2023) ↗</a>. Read in part: abstract, sections 4.2.2 and 7.1</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">1.88% very similar, called an underestimate</span><span class="note"><a href="https://arxiv.org/abs/2212.03860">Somepalli et al. (2022) ↗</a>. Read: the abstract and the closing section</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">A theory of where new pictures come from</span><span class="note"><a href="https://arxiv.org/abs/2412.20292">Kamb and Ganguli (2024) ↗</a>. Read: the abstract and the opening paragraph</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">396 films, best score 24.1, no significant link between looks and physics</span><span class="note"><a href="https://arxiv.org/abs/2501.09038">Motamed et al., Physics-IQ (2025) ↗</a>. Read in part: abstract, discussion and figure captions</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Follows the closest example, not the rule</span><span class="note"><a href="https://arxiv.org/abs/2411.02385">Kang et al. (2024) ↗</a>. Read: the abstract and the conclusion</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">15% and 35%</span><span class="note"><a href="https://arxiv.org/abs/2310.11513">Ghosh et al., GenEval (2023) ↗</a>. Read in part: introduction, sections 3.1 and 5</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">2.907 and 0.047 kWh per 1,000</span><span class="note"><a href="https://arxiv.org/abs/2311.16863">Luccioni et al., Power Hungry Processing (2023) ↗</a>. Read in part: abstract, method and Table 2</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Every share and jump on the two benches</span><span class="note">Computed in your browser and matched by a separate Python program</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The campaign image</span><span class="note">Constructed for teaching</span></div>
+    </div>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 6 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Video</b><span>One big block, walked back at once, with a look along time.</span></div>
+      <div class="cheat-item"><b>Flicker</b><span>New noise for each frame: jump 1.51. Turning noise: 0.13.</span></div>
+      <div class="cheat-item"><b>Perfect learner</b><span>Can only hand back what it saw: 92% on 20 dots.</span></div>
+      <div class="cheat-item"><b>Fair test</b><span>Always ask what honest new work would score.</span></div>
+      <div class="cheat-item"><b>Looks and truth</b><span>Measured apart. Best physics score: 24.1 of 100.</span></div>
+      <div class="cheat-item"><b>The answer</b><span>Learn to guess noise. Then remove it in small steps, steered by words.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Where next</span>
+    <p>You have finished the six sessions. For using image tools with a steady style, and for image rights, go to <a href="https://phoebefu6.github.io/learn-ai-illustration-with-phoebe/">AI Illustration ↗</a>. For how a network learns from its errors, <a href="https://phoebefu6.github.io/learn-deep-learning-with-phoebe/">Deep Learning ↗</a>. For models that predict what happens next in order to act, <a href="https://phoebefu6.github.io/learn-world-models-with-phoebe/">World Models ↗</a>.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 6 of 6 · learn-diffusion-models-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="05-latents-working-small.html">← Prev: Latents: working small</a> &nbsp;·&nbsp; <a href="../index.html">Course home</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/dfm-weights.js?v=4"></script>
+<script src="../assets/dfm-live.js?v=4"></script>
+<script src="../assets/app.js?v=4"></script>
+</body>
+</html>
